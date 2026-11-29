@@ -19,7 +19,7 @@ export function ToolCallRow({ call }: { call: ToolCallView }) {
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 py-0.5">
       <span className="text-xs font-medium text-foreground">{call.name}</span>
-      {call.label ? <span className="max-w-[420px] truncate text-xs text-content-secondary">{call.label}</span> : null}
+      {call.label ? <span className="min-w-0 break-words text-xs text-content-secondary">{call.label}</span> : null}
       <span className="text-[11px] text-content-muted">{call.durationMs === null ? '-' : formatDuration(call.durationMs)}</span>
       <StatusBadge label={call.status} tone={statusTones[call.status]} />
       {call.resultBytes !== null ? <span className="text-[11px] text-content-muted">result {formatBytes(call.resultBytes)}</span> : null}

@@ -9,7 +9,7 @@ export function AgentRunSummary({ run }: { run: AgentRunView }) {
     <div className="flex flex-col flex-1 gap-0.5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span className="text-xs font-medium text-foreground">Subagent: {run.agentType ?? 'unknown'}</span>
-        {run.description ? <span className="max-w-[360px] truncate text-xs text-content-secondary">{run.description}</span> : null}
+        {run.description ? <span className="min-w-0 break-words text-xs text-content-secondary">{run.description}</span> : null}
         {run.model ? <span className="text-xs text-content-muted">{run.model}</span> : null}
         <span className="text-xs tabular-nums text-foreground">{formatTokens(run.totalTokens)}</span>
         <span className="text-[11px] text-content-muted">{run.modelRequestCount} request(s)</span>

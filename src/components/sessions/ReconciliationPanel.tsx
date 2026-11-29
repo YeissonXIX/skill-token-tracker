@@ -3,11 +3,13 @@ import { totalProcessedTokens } from '@/core/usage/token-usage';
 import { DataTable, type DataTableColumn } from '@/components/DataTable';
 import { Notice } from '@/components/Notice';
 import { ReconciliationBadge } from '@/components/ReconciliationBadge';
-import { Card } from '@/components/ui/card';
+import { ReconciliationCollapsible } from '@/components/sessions/ReconciliationCollapsible';
 import { metricDefinitions, reconciliationDefinitions } from '@/components/metric-definitions';
+import { VerifyUsageButton } from '@/components/sessions/VerifyUsageButton';
 import { formatTokens } from '@/lib/format';
 
 export interface ReconciliationPanelProps {
+  sessionKey: string;
   reconciliation: ReconciliationModel;
   forkedFromSessionId: string | null;
   inheritedMessageCount: number;
@@ -40,7 +42,7 @@ export function buildReconciliationRows(r: ReconciliationModel): ModelRow[] {
 
 export const RECONCILIATION_ID = 'reconciliation';
 
-export function ReconciliationPanel({ reconciliation, forkedFromSessionId, inheritedMessageCount }: ReconciliationPanelProps) {
+export function ReconciliationPanel({ sessionKey, reconciliation, forkedFromSessionId, inheritedMessageCount }: ReconciliationPanelProps) {
   const rows = buildReconciliationRows(reconciliation);
   const incomplete = reconciliation.status === 'floor' || reconciliation.status === 'unverified';
   const columns: DataTableColumn<ModelRow>[] = [
@@ -50,12 +52,16 @@ export function ReconciliationPanel({ reconciliation, forkedFromSessionId, inher
     { key: 'auxiliary', header: 'Auxiliary (unattributed)', align: 'right', help: metricDefinitions.auxiliary, render: (r) => formatTokens(r.auxiliary) },
   ];
   return (
-    <Card id={RECONCILIATION_ID} className="gap-3 p-3 shadow-none">
-      <div className="flex flex-wrap items-center gap-3">
-        <h2 className="text-sm font-semibold text-foreground">Reconciliation</h2>
-        <ReconciliationBadge status={reconciliation.status} />
-        <p className="flex-1 text-xs text-content-secondary">{reconciliationDefinitions[reconciliation.status]}</p>
-      </div>
+    <ReconciliationCollapsible
+      id={RECONCILIATION_ID}
+      header={
+        <>
+          <h2 className="text-sm font-semibold text-foreground">Data Accuracy</h2>
+          <ReconciliationBadge status={reconciliation.status} />
+        </>
+      }
+    >
+      <p className="text-xs text-content-secondary">{reconciliationDefinitions[reconciliation.status]}</p>
       {incomplete ? (
         <Notice tone="warning" title="Totals may be incomplete">
           <p className="text-xs text-content-secondary">
@@ -74,6 +80,7 @@ export function ReconciliationPanel({ reconciliation, forkedFromSessionId, inher
       ) : null}
       {reconciliation.note ? <p className="text-xs text-content-muted">{reconciliation.note}</p> : null}
       {rows.length > 0 ? <DataTable columns={columns} rows={rows} getRowKey={(r) => r.model} /> : null}
-    </Card>
+      <VerifyUsageButton sessionKey={sessionKey} />
+    </ReconciliationCollapsible>
   );
 }

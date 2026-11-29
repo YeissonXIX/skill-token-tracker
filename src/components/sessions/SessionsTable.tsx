@@ -20,7 +20,7 @@ export function SessionsTable({ sessions }: SessionsTableProps) {
       header: 'Session',
       render: (s) => (
         <span className="inline-flex items-center gap-2">
-          <span className="max-w-[280px] truncate font-medium">{s.title}</span>
+          <span className="break-words font-medium">{s.title}</span>
           {s.isActive ? <StatusBadge label="Live" tone="success" /> : null}
         </span>
       ),

@@ -75,3 +75,25 @@ export const taskStatusDefinitions: Record<TaskStatus, string> = {
   in_progress: 'Last task of the session with activity in the last 5 minutes.',
   unknown: 'The end state could not be determined.',
 };
+
+export const verifyUsageDefinitions = {
+  overview:
+    "Runs Claude Code's own /usage command locally on a copy of this transcript (no model request, no network) and compares it with what the tracker recorded. /usage reads Claude Code's own counters, which are restored from the last cost-state record, so this is not an independent API measurement.",
+  claude: "Per-model totals printed by Claude Code's /usage (its own counters, restored from the last cost-state).",
+  trackerReport: 'The last cost-state (provider report) as imported by the tracker, before any fork adjustment. It should match Claude Code exactly.',
+  trackerTranscript:
+    "Requests found in the transcript. Lower than Claude Code's totals when auxiliary requests (titling, suggestions, compaction) are not in the transcript. For forks, /usage also includes the parent's usage.",
+  match: 'The tracker provider report equals the numbers Claude Code reports, for every model and category.',
+  mismatch: 'The tracker provider report differs from the numbers Claude Code reports in at least one model or category.',
+  noReport:
+    'Claude Code has no usage report for this session yet. The counters are written when the process ends, so a session that is still running usually has none. This is not a mismatch.',
+  transcriptGap:
+    "Transcript differences are auxiliary requests (titling, suggestions, compaction) and, for forks, the parent's usage. Both are included in Claude Code's totals but not in this session's transcript.",
+  transcriptExceeds: "The transcript has more tokens than Claude Code reports. Auxiliary requests cannot explain this; the counters may have been reset.",
+} as const;
+
+export const agreementDefinitions = {
+  card: "Total tokens reported by Claude Code's own /usage for this session (input + output + cache read + cache write). Available after you run Verify Usage; it is not recomputed automatically.",
+  agreement:
+    "Agreement = (1 - |tracked - reported| / reported) clamped to 0-100%, where tracked is this page's Total tokens and reported is Claude Code's /usage total. Green: difference is exactly 0 tokens. Yellow: 99% or more but not exact (never rounded up to 100%). Red: below 99%. Gray: not verified or no report available.",
+} as const;

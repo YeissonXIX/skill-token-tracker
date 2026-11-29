@@ -99,7 +99,7 @@ export function DataTable<T>({
             {columns.map((column) => (
               <TableHead
                 key={column.key}
-                className={`h-auto px-3 py-2 ${column.align === 'right' ? 'text-right' : 'text-left'} ${column.widthClassName ?? ''}`}
+                className={`h-auto px-3 py-2 ${column.align === 'right' ? 'text-right whitespace-nowrap' : 'text-left'} ${column.widthClassName ?? ''}`}
                 aria-sort={
                   sort?.key === column.key
                     ? sort.direction === 'asc'
@@ -126,7 +126,7 @@ export function DataTable<T>({
               {columns.map((column) => (
                 <TableCell
                   key={column.key}
-                  className={`px-3 py-2 text-base text-foreground ${column.align === 'right' ? 'text-right tabular-nums' : 'text-left'}`}
+                  className={`px-3 py-2 text-base text-foreground ${column.align === 'right' ? 'text-right tabular-nums whitespace-nowrap' : 'text-left'}`}
                 >
                   {column.render(row)}
                 </TableCell>

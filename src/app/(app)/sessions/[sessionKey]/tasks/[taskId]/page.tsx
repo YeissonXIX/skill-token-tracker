@@ -127,7 +127,7 @@ export default async function TaskDetailsPage({
       <p className="text-xs text-content-muted">
         Session-level auxiliary requests are not included in task totals.{' '}
         <Link href={`${sessionHref(sessionKey)}#reconciliation`} className="text-primary underline">
-          See the session reconciliation
+          See the session data accuracy
         </Link>
         .
       </p>

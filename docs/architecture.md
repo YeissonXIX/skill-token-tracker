@@ -36,7 +36,8 @@ User Interface       src/app, src/components   Next.js 16 App Router + shadcn/ui
 - Adapters never touch the database. The collector never interprets JSON.
 - Only `src/persistence` imports `node:sqlite`.
 - Server components call services directly; there is no public API except
-  `POST /api/sync` (manual sync) and `GET /api/status`.
+  `POST /api/sync` (manual sync), `GET /api/status` and
+  `POST /api/sessions/[sessionKey]/verify-usage` (runs Claude Code's local `/usage` on a temp copy).
 - The ingest worker starts once from `src/instrumentation.ts` (Node runtime only, guarded by a
   `globalThis` singleton). `npm run import` runs a full import from the CLI.
 - The server binds to `127.0.0.1`. No telemetry. Source transcripts are opened read-only.
@@ -63,3 +64,4 @@ User Interface       src/app, src/components   Next.js 16 App Router + shadcn/ui
 | `src/persistence/**` (except schema.sql), `src/collection/**`, `src/instrumentation.ts`, `src/app/api/**`, `scripts/**`, `tests/persistence/**`, `tests/collection/**` | Pipeline implementer |
 | `src/app/**` (except api), `src/components/**`, `src/theme/**`, config files at the root | UI implementer |
 | `src/services/**` (except types.ts) | Screens implementer (phase 2) |
+| `src/verification/**` | Verify Usage: server-only Node I/O that runs the Claude Code CLI on a temp copy of a transcript |

@@ -36,7 +36,7 @@ function toItem(event: TimelineEvent, index: number): DisclosureItem {
         header: (
           <Row at={event.at} kind="Tool call">
             <span className="text-xs font-medium text-foreground">{event.call.name}</span>
-            {event.call.label ? <span className="max-w-[420px] truncate text-xs text-content-secondary">{event.call.label}</span> : null}
+            {event.call.label ? <span className="min-w-0 break-words text-xs text-content-secondary">{event.call.label}</span> : null}
           </Row>
         ),
         content: <ToolCallRow call={event.call} />,

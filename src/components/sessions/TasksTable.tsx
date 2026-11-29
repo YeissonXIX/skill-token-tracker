@@ -16,7 +16,7 @@ export function TasksTable({ sessionKey, tasks }: TasksTableProps) {
   const router = useRouter();
   const columns: DataTableColumn<TaskListItem>[] = [
     { key: 'ordinal', header: '#', render: (t) => String(t.ordinal + 1) },
-    { key: 'title', header: 'Task', render: (t) => <span className="block max-w-[360px] truncate font-medium">{t.title}</span> },
+    { key: 'title', header: 'Task', render: (t) => <span className="block break-words font-medium">{t.title}</span> },
     { key: 'model', header: 'Model', render: (t) => t.models.join(', ') || '-' },
     { key: 'skill', header: 'Skill', render: (t) => t.skillNames.join(', ') || '-' },
     { key: 'date', header: 'Execution date', render: (t) => formatDateTime(t.startedAt) },

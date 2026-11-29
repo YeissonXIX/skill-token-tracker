@@ -22,7 +22,7 @@ export function AppShell({ children }: AppShellProps) {
         <NavLinks orientation="horizontal" />
       </header>
       <main className="min-w-0 flex-1 md:pl-56">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-5 md:px-6">{children}</div>
+        <div className="flex w-full min-w-0 flex-col gap-4 px-6 py-5">{children}</div>
       </main>
     </div>
   );

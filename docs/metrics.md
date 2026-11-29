@@ -214,6 +214,42 @@ session level, never distributed to tasks. Session total = transcript + auxiliar
 The interactive `/resume` path was not verified experimentally; it is covered by the same
 consistency rules, so any inconsistency surfaces as `unverified`.
 
+### 6.1 Verify Usage
+
+The "Verify Usage" button runs Claude Code's own `/usage` command and compares it with the tracker,
+per model for input, output, cache read and cache write.
+
+- Mechanism: the session's main transcript (and its subagent directory) is copied to a temp
+  config dir and `claude --bare -p "/usage" --resume <id> --output-format json` runs there with
+  `CLAUDE_CONFIG_DIR` pointing at the copy. Resume appends to the copy only; the original is never
+  passed or modified and `~/.claude` is never written.
+- Safety: API-key and OAuth env vars are removed, and the result is rejected unless
+  `local_command == "usage"`, `num_turns == 0`, `duration_api_ms == 0` and `is_error == false`
+  (proof that no model request happened). The UI shows "0 model requests, 0 ms API time".
+- Semantics: `/usage` prints Claude Code's in-memory counters, restored on resume from the LAST
+  `cost-state` record. It is not an independent API measurement: it is Claude Code's own reading
+  of the same data, so it validates the tracker's import of the provider report.
+- Compared values: Claude Code, tracker provider report (raw last snapshot, not fork-adjusted,
+  because /usage includes the parent's usage in forks) and tracker transcript. Delta = tracker -
+  Claude Code; percent = delta / Claude Code * 100 (0% when both are 0, "n/a" when Claude Code is 0).
+- Verdict: `match` if the provider report equals Claude Code in every model and category and the
+  model sets are equal; `mismatch` otherwise; `no_report` if Claude Code returns no models or only
+  zeros (a running session usually has no cost-state yet; not a mismatch). Transcript gaps are
+  auxiliary requests and, for forks, the parent's usage.
+
+### 6.2 Claude Code reported tokens (card)
+
+The session page shows a card next to "Total tokens" with the `/usage` total (sum of input, output,
+cache read and cache write over all models) from the last Verify Usage run in the browser (not persisted,
+never re-run on render). Before a run, or when the verdict is `no_report` or the reported total is 0, it shows
+"Not verified" (gray), never 0.
+
+- `difference = tracked - reported`, `tracked` = the session's Total tokens.
+- `agreement = clamp(1 - |tracked - reported| / reported, 0, 1) * 100`.
+- Green (`success`): difference is exactly 0 tokens (shown as 100%). Yellow (`warning`): 99% <= agreement < 100%.
+  Red (`danger`): agreement < 99%. Gray (`neutral`): unavailable.
+- A non-zero difference is never displayed as 100%: the value is floored to 2 decimals and capped at 99.99%.
+
 ## 7. Durations and counts
 
 - **Request duration** = `endedAt − sentAt` when the matching `api-request` record exists;
