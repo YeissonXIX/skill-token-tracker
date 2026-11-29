@@ -167,6 +167,35 @@ describe('ingestAll', () => {
     expect(cursor('s1.jsonl').last_error).toBeNull();
   });
 
+  it('retries a failed derived build after service restart without rereading the transcript', async () => {
+    write('s1.jsonl', [reqLine('m1', 5)]);
+    const build = core.buildSession;
+    core.buildSession = () => { throw new Error('temporary build failure'); };
+    expect((await service.ingestAll()).errors).toContain('session s1: temporary build failure');
+    expect(table('sessions')).toHaveLength(0);
+    core.buildSession = build;
+    make(); // The retry must survive losing all in-memory state.
+    const retry = await service.ingestAll();
+    expect(retry).toMatchObject({ linesProcessed: 0, sessionsRebuilt: 1, errors: [] });
+    expect(table('sessions')[0]?.output_tokens).toBe(5);
+  });
+
+  it('does not publish unadjusted fork totals when fork resolution fails and retries later', async () => {
+    write('parent.jsonl', [reqLine('m1', 5)]);
+    await service.ingestAll();
+    write('child.jsonl', [reqLine('m1', 5), reqLine('m2', 2)]);
+    const resolve = core.resolveForks;
+    core.resolveForks = () => { throw new Error('temporary resolution failure'); };
+    const failed = await service.ingestAll();
+    expect(failed.errors).toContain('resolveForks: temporary resolution failure');
+    expect(db.prepare('SELECT * FROM sessions WHERE session_id = ?').get('child')).toBeUndefined();
+    core.resolveForks = resolve;
+    core.relations = [{ parentSessionId: 'parent', childSessionId: 'child', inheritedMessageIds: ['m1'], parentReportAtBranchLine: null }];
+    make();
+    expect((await service.ingestAll()).sessionsRebuilt).toBe(2);
+    expect(db.prepare('SELECT output_tokens FROM sessions WHERE session_id = ?').get('child')).toEqual({ output_tokens: 2 });
+  });
+
   it('passes fork relations and inherited ids to core, rebuilding sessions that share messages', async () => {
     write('parent.jsonl', [reqLine('m1', 1), reqLine('m2', 2)]);
     await service.ingestAll();
@@ -198,4 +227,117 @@ describe('ingestPaths', () => {
     await service.ingestPaths([path.join(root, 'a.jsonl')]);
     expect(cursor('a.jsonl').missing_on_disk).toBe(1);
   });
+});
+
+describe('subagent metadata recovery', () => {
+  it('reads a late sidecar on a full scan even when the transcript is unchanged', async () => {
+    write('s1.jsonl', [reqLine('m1', 5)]);
+    const classify = adapter.classify;
+    adapter.classify = (p) => {
+      const source = classify(p);
+      return source ? { ...source, role: 'subagent', agentId: 'ag1' } : null;
+    };
+    adapter.discover = async () => [adapter.classify(path.join(root, 's1.jsonl'))!];
+    await service.ingestAll();
+    adapter.readSidecar = async () => [{
+      kind: 'agent_run', provider: 'claude-code', sessionId: 's1', agentId: 'ag1',
+      parentToolUseId: 'spawn', agentType: null, description: null, model: null, depth: 1,
+    }];
+    const recovered = await service.ingestAll();
+    expect(table('agent_runs')).toHaveLength(1);
+    expect(recovered.sessionsRebuilt).toBe(1);
+  });
+});
+
+describe('full reparse consistency', () => {
+  it('removes requests no longer present and permits corrected usage to decrease', async () => {
+    write('s1.jsonl', [reqLine('m1', 90), reqLine('m2', 80)]);
+    write('s2.jsonl', [reqLine('keep', 7)]);
+    await service.ingestAll();
+    write('s1.jsonl', [reqLine('m1', 3)]);
+    const result = await service.ingestAll();
+    expect(result.errors).toEqual([]);
+    expect(db.prepare('SELECT message_id, output_tokens FROM model_requests ORDER BY message_id').all()).toEqual([
+      { message_id: 'keep', output_tokens: 7 }, { message_id: 'm1', output_tokens: 3 },
+    ]);
+    expect(db.prepare('SELECT output_tokens FROM sessions WHERE session_id = ?').get('s1')).toEqual({ output_tokens: 3 });
+  });
+
+  it('rebuilds an emptied file and preserves unrelated sessions', async () => {
+    write('s1.jsonl', [reqLine('m1', 9)]);
+    write('s2.jsonl', [reqLine('keep', 7)]);
+    await service.ingestAll();
+    fs.writeFileSync(path.join(root, 's1.jsonl'), '');
+    expect((await service.ingestAll()).errors).toEqual([]);
+    expect(db.prepare('SELECT output_tokens FROM sessions WHERE session_id = ?').get('s1')).toEqual({ output_tokens: 0 });
+    expect(db.prepare('SELECT output_tokens FROM sessions WHERE session_id = ?').get('s2')).toEqual({ output_tokens: 7 });
+  });
+
+  it('replaces old parse results after a parser upgrade rather than merging them', async () => {
+    write('s1.jsonl', [reqLine('m1', 9)]);
+    await service.ingestAll();
+    const parse = adapter.parseLine;
+    adapter.version = '2';
+    adapter.parseLine = (line, ctx) => {
+      const result = parse(line, ctx);
+      if (result.ok) for (const r of result.records) if (r.kind === 'model_request') r.usage.outputTokens = 3;
+      return result;
+    };
+    expect((await service.ingestAll()).errors).toEqual([]);
+    expect(table('model_requests')[0]?.output_tokens).toBe(3);
+  });
+});
+
+it('imports rewritten complete lines when size and inode are unchanged', async () => {
+  write('s1.jsonl', [reqLine('m1', 9)]);
+  await service.ingestAll();
+  const old = fs.statSync(path.join(root, 's1.jsonl'));
+  write('s1.jsonl', [reqLine('m1', 3)]);
+  fs.utimesSync(path.join(root, 's1.jsonl'), old.atime, new Date(old.mtimeMs + 2000));
+  expect((await service.ingestAll()).linesProcessed).toBe(1);
+  expect(table('model_requests')[0]?.output_tokens).toBe(3);
+});
+
+it('rolls back an entire replacement when its later batch fails', async () => {
+  write('s1.jsonl', [reqLine('original', 99)]);
+  await service.ingestAll();
+  const before = table('model_requests');
+  write('s1.jsonl', [reqLine('m1', 1), reqLine('m2', 2), reqLine('m3', 3)]);
+  adapter.version = '2';
+  const parse = adapter.parseLine;
+  adapter.parseLine = (line, ctx) => {
+    const result = parse(line, ctx);
+    if (result.ok && ctx.lineNumber === 3) for (const r of result.records) if (r.kind === 'model_request') r.model = null as unknown as string;
+    return result;
+  };
+  make({ batchSize: 1 });
+  expect((await service.ingestAll()).errors).toHaveLength(1);
+  expect(table('model_requests')).toEqual(before);
+  expect(cursor('s1.jsonl').parser_version).toBe('1');
+  adapter.parseLine = parse;
+  expect((await service.ingestAll()).errors).toEqual([]);
+  expect(table('model_requests')).toHaveLength(3);
+});
+
+it('resolves the complete connected fork family during an incremental import', async () => {
+  write('a.jsonl', [reqLine('m1', 1)]);
+  write('b.jsonl', [reqLine('m1', 1), reqLine('m2', 2)]);
+  // A compacted descendant can share recent messages with b but none with a.
+  write('c.jsonl', [reqLine('m2', 2), reqLine('m3', 3)]);
+  await service.ingestAll();
+  core.resolveInputs.length = 0;
+  append('c.jsonl', reqLine('m4', 4) + '\n');
+  await service.ingestPaths([path.join(root, 'c.jsonl')]);
+  expect(core.resolveInputs[0]?.map((input) => input.sessionId)).toEqual(['a', 'b', 'c']);
+});
+
+it('serializes overlapping full and path imports without processing a line twice', async () => {
+  write('s1.jsonl', [reqLine('m1', 3), reqLine('m1', 9), reqLine('m2', 2)]);
+  const results = await Promise.all([
+    service.ingestAll(), service.ingestPaths([path.join(root, 's1.jsonl')]), service.ingestAll(),
+  ]);
+  expect(results.flatMap((r) => r.errors)).toEqual([]);
+  expect(results.reduce((sum, r) => sum + r.linesProcessed, 0)).toBe(3);
+  expect(table('model_requests')).toHaveLength(2);
+  expect(table('sessions')[0]?.output_tokens).toBe(11);
 });

@@ -64,6 +64,7 @@ function parseAssistant(record: JsonObject, c: Common): LineParseResult {
   const model = asString(message.model) ?? 'unknown';
 
   if (model === '<synthetic>' || record.isApiErrorMessage === true) {
+    if (c.agentId !== null) return ok([]);
     const first = texts.map((t) => promptPreview(t)).find((t) => t.length > 0) ?? null;
     return ok([{ kind: 'api_error', provider: PROVIDER, sessionId: c.sessionId, at: at, position: c.position, message: first }]);
   }
@@ -185,6 +186,8 @@ function parseUser(record: JsonObject, c: Common): LineParseResult {
 }
 
 function parseSystem(record: JsonObject, c: Common): LineParseResult {
+  // These lifecycle events describe only the thread that emitted them.
+  if (c.agentId !== null) return ok([]);
   const subtype = asString(record.subtype);
   if (subtype !== 'turn_duration' && subtype !== 'compact_boundary' && subtype !== 'api_error') return ok([]);
   if (!c.at) return fail(`system ${subtype} record without timestamp`);

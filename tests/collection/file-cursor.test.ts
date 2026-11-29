@@ -25,3 +25,7 @@ describe('decideRead', () => {
     expect(decideRead(cursor, stat, '2')).toMatchObject({ fromOffset: 0, reason: 'parser_changed' });
   });
 });
+
+it('reparses a same-size rewrite instead of skipping the changed contents', () => {
+  expect(decideRead(cursor, { ...stat, mtimeMs: 2000 }, '1')).toEqual({ action: 'read', fromOffset: 0, reason: 'rewritten' });
+});

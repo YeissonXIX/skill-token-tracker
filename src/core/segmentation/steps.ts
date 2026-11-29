@@ -66,7 +66,7 @@ function lastLoadedBefore(defs: LoadedSkill[], at: Ordered): LoadedSkill | null 
 /** Definition that applies to a request of `skillName`: the latest loaded before it. */
 function definitionFor(defs: LoadedSkill[], skillName: string | null, at: Ordered): LoadedSkill | null {
   const matching = defs.filter((d) => sameSkill(d.skillName, skillName));
-  const pool = matching.length > 0 ? matching : defs;
+  const pool = skillName !== null ? matching : defs;
   return lastLoadedBefore(pool, at) ?? pool[0] ?? null;
 }
 
@@ -155,13 +155,13 @@ function inferredDrafts(requests: ModelRequestRecord[], defs: LoadedSkill[]): Dr
 }
 
 /** Declared steps without a marker that may have run inside a neighbouring marked occurrence. */
-function assignPossibleUnmarked(drafts: Draft[], defs: LoadedSkill[], markerIds: Set<string>): void {
+function assignPossibleUnmarked(drafts: Draft[], defs: LoadedSkill[], hasMarker: (skill: string, id: string) => boolean): void {
   const skills = new Map<string, LoadedSkill>();
   for (const def of defs) skills.set(def.skillName, def);
   const setup = drafts.find((d) => d.kind === 'setup');
 
   for (const def of skills.values()) {
-    const unmarked = def.declaredSteps.filter((s) => !markerIds.has(s.id));
+    const unmarked = def.declaredSteps.filter((s) => !hasMarker(def.skillName, s.id));
     if (unmarked.length === 0) continue;
     const usable = drafts.filter(
       (d) => d.kind === 'marked' && sameSkill(d.skillName, def.skillName) && d.declaredIndexes.some((i) => i !== null),
@@ -200,8 +200,10 @@ export function segmentSteps(taskId: string, requests: ModelRequestRecord[], def
     drafts[0]?.requests.push(...requests.slice(1));
   }
 
-  const markerIds = new Set(requests.flatMap((r) => r.stepMarkers));
-  assignPossibleUnmarked(drafts, defs, markerIds);
+  const hasMarker = (skill: string, id: string): boolean => drafts.some(
+    (d) => sameSkill(d.skillName, skill) && d.stepIds.includes(id),
+  );
+  assignPossibleUnmarked(drafts, defs, hasMarker);
 
   const occurrences = drafts.map((d, ordinal): StepOccurrence => {
     const first = d.requests[0] as ModelRequestRecord;
@@ -242,7 +244,7 @@ export function segmentSteps(taskId: string, requests: ModelRequestRecord[], def
   for (const def of defs) seenSkills.set(def.skillName, def);
   for (const def of seenSkills.values()) {
     for (const step of def.declaredSteps) {
-      if (!markerIds.has(step.id)) unmarked.push({ skillName: def.skillName, stepId: step.id });
+      if (!hasMarker(def.skillName, step.id)) unmarked.push({ skillName: def.skillName, stepId: step.id });
     }
   }
   return { segmentation, occurrences, unmarkedDeclaredStepIds: unmarked };

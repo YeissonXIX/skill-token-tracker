@@ -16,9 +16,10 @@ import {
   loadSessionBuildInput,
   sessionProvider,
 } from '@/persistence/build-input-repo';
+import { rowToAgentRun } from '@/persistence/mappers';
 import { writeDerivedSession } from '@/persistence/derived-repo';
 import { clearImportErrors, recordImportError } from '@/persistence/import-errors-repo';
-import { createRecordWriter, type RecordWriter } from '@/persistence/records-repo';
+import { clearSourceRecords, createRecordWriter, type RecordWriter } from '@/persistence/records-repo';
 import {
   getSourceFile,
   listSourceFiles,
@@ -105,18 +106,32 @@ export function createIngestService(deps: IngestDeps): IngestService {
     };
   }
 
+  function markPending(records: NormalizedRecord[]): void {
+    const insert = db.prepare('INSERT OR IGNORE INTO pending_session_builds (session_id) VALUES (?)');
+    for (const id of new Set(records.map((r) => r.sessionId))) insert.run(id);
+  }
+
   function touch(run: RunState, records: NormalizedRecord[]): void {
     for (const record of records) run.affectedSessions.add(record.sessionId);
   }
 
   async function ingestSidecar(adapter: ProviderAdapter, source: SourceFile, run: RunState): Promise<void> {
-    const records = await adapter.readSidecar(source);
+    const records = (await adapter.readSidecar(source)).filter((record) => {
+      if (record.kind !== 'agent_run') return true;
+      const row = db.prepare('SELECT * FROM agent_runs WHERE session_id = ? AND agent_id = ?').get(record.sessionId, record.agentId);
+      if (!row) return true;
+      const stored = rowToAgentRun(row);
+      return Object.entries(record).some(([key, value]) => value !== null && value !== stored[key as keyof typeof stored]);
+    });
     if (records.length === 0) return;
-    withTransaction(db, () => writer.write(records));
+    withTransaction(db, () => {
+      writer.write(records);
+      markPending(records);
+    });
     touch(run, records);
   }
 
-  async function ingestFile(adapter: ProviderAdapter, source: SourceFile, forceSidecar: boolean, run: RunState): Promise<void> {
+  async function ingestFile(adapter: ProviderAdapter, source: SourceFile, run: RunState): Promise<void> {
     run.summary.filesScanned += 1;
     let stat: Awaited<ReturnType<typeof fs.stat>>;
     try {
@@ -136,7 +151,7 @@ export function createIngestService(deps: IngestDeps): IngestService {
     if (decision.action === 'skip') {
       run.summary.filesSkipped += 1;
       if (previous?.missingOnDisk) setMissingOnDisk(db, source.fileKey, false);
-      if (forceSidecar && source.role === 'subagent') await ingestSidecar(adapter, source, run);
+      if (source.role === 'subagent') await ingestSidecar(adapter, source, run);
       return;
     }
 
@@ -164,13 +179,8 @@ export function createIngestService(deps: IngestDeps): IngestService {
     let sizeBytes = fromOffset === 0 ? 0 : (previous?.sizeBytes ?? 0);
     let mtimeMs = fromOffset === 0 ? 0 : (previous?.mtimeMs ?? 0);
 
-    if (fromOffset === 0 && previous) {
-      // Full re-parse: drop stale errors and reset the cursor atomically (upserts make data idempotent).
-      withTransaction(db, () => {
-        clearImportErrors(db, source.fileKey);
-        upsertSourceFile(db, { ...identity, byteOffset: 0, lineCount: 0, sizeBytes: 0, mtimeMs: 0 });
-      });
-    }
+    const replacing = fromOffset === 0 && previous !== null;
+    const replacement: Array<{ records: NormalizedRecord[]; failures: Array<{ line: number; reason: string }>; count: number }> = [];
 
     for await (const lines of readLineBatches(source.absolutePath, fromOffset, {
       startLineNumber: lineCount + 1,
@@ -191,18 +201,46 @@ export function createIngestService(deps: IngestDeps): IngestService {
       }
       const last = lines[lines.length - 1];
       if (!last) continue;
-      const occurredAt = now().toISOString();
-      // One transaction per batch: records, errors and cursor commit together or not at all.
-      withTransaction(db, () => {
-        writer.write(records);
-        for (const failure of failures) recordImportError(db, source.fileKey, failure.line, failure.reason, occurredAt);
-        upsertSourceFile(db, { ...identity, byteOffset: last.endOffset, lineCount: last.lineNumber, sizeBytes, mtimeMs });
-      });
+      if (replacing) {
+        replacement.push({ records, failures, count: lines.length });
+      } else {
+        // Records, errors, cursor and rebuild marker commit together.
+        withTransaction(db, () => {
+          writer.write(records);
+          markPending(records);
+          for (const failure of failures) recordImportError(db, source.fileKey, failure.line, failure.reason, now().toISOString());
+          upsertSourceFile(db, { ...identity, byteOffset: last.endOffset, lineCount: last.lineNumber, sizeBytes, mtimeMs });
+        });
+        touch(run, records);
+        run.summary.linesProcessed += lines.length;
+        run.summary.importErrors += failures.length;
+      }
       offset = last.endOffset;
       lineCount = last.lineNumber;
-      touch(run, records);
-      run.summary.linesProcessed += lines.length;
-      run.summary.importErrors += failures.length;
+    }
+
+    if (replacing) {
+      // Keep the previous parse intact until its replacement can commit in full. Invalidate
+      // fork neighbours before removing message ids that used to connect the sessions.
+      const neighbours = findSessionsSharingMessages(db, [source.sessionId]);
+      withTransaction(db, () => {
+        clearSourceRecords(db, source.fileKey, source.sessionId, source.role, source.agentId);
+        clearImportErrors(db, source.fileKey);
+        for (const batch of replacement) {
+          writer.write(batch.records);
+          markPending(batch.records);
+          for (const failure of batch.failures) recordImportError(db, source.fileKey, failure.line, failure.reason, now().toISOString());
+        }
+        for (const id of [source.sessionId, ...neighbours]) {
+          db.prepare('INSERT OR IGNORE INTO pending_session_builds (session_id) VALUES (?)').run(id);
+        }
+        upsertSourceFile(db, { ...identity, byteOffset: offset, lineCount, sizeBytes: fileStat.sizeBytes, mtimeMs: fileStat.mtimeMs });
+      });
+      for (const batch of replacement) {
+        touch(run, batch.records);
+        run.summary.linesProcessed += batch.count;
+        run.summary.importErrors += batch.failures.length;
+      }
     }
 
     sizeBytes = fileStat.sizeBytes;
@@ -213,9 +251,9 @@ export function createIngestService(deps: IngestDeps): IngestService {
     run.summary.filesIngested += 1;
   }
 
-  async function safeIngestFile(adapter: ProviderAdapter, source: SourceFile, forceSidecar: boolean, run: RunState): Promise<void> {
+  async function safeIngestFile(adapter: ProviderAdapter, source: SourceFile, run: RunState): Promise<void> {
     try {
-      await ingestFile(adapter, source, forceSidecar, run);
+      await ingestFile(adapter, source, run);
     } catch (error) {
       const message = errorMessage(error);
       run.summary.errors.push(`${source.fileKey}: ${message}`);
@@ -230,16 +268,21 @@ export function createIngestService(deps: IngestDeps): IngestService {
   }
 
   function rebuildSessions(run: RunState): void {
-    if (run.affectedSessions.size === 0) return;
-    const sessionIds = new Set(run.affectedSessions);
-    for (const id of findSessionsSharingMessages(db, run.affectedSessions)) sessionIds.add(id);
+    const pending = db.prepare('SELECT session_id FROM pending_session_builds').all();
+    const sessionIds = new Set([...run.affectedSessions, ...pending.map((r) => String(r.session_id))]);
+    if (sessionIds.size === 0) return;
+    // Set iteration includes newly added ids, so transitive fork ancestors are retained.
+    for (const id of sessionIds) {
+      for (const neighbour of findSessionsSharingMessages(db, [id])) sessionIds.add(neighbour);
+    }
 
+    for (const id of sessionIds) db.prepare('INSERT OR IGNORE INTO pending_session_builds (session_id) VALUES (?)').run(id);
     let relations: ForkRelation[];
     try {
       relations = core.resolveForks([...sessionIds].sort().map((id) => loadForkResolutionInput(db, id)));
     } catch (error) {
       run.summary.errors.push(`resolveForks: ${errorMessage(error)}`);
-      relations = [];
+      return;
     }
 
     const builtAt = now().toISOString();
@@ -249,6 +292,7 @@ export function createIngestService(deps: IngestDeps): IngestService {
       try {
         const input = loadSessionBuildInput(db, provider, sessionId, relations, builtAt);
         writeDerivedSession(db, core.buildSession(input), builtAt);
+        db.prepare('DELETE FROM pending_session_builds WHERE session_id = ?').run(sessionId);
         run.summary.sessionsRebuilt += 1;
       } catch (error) {
         run.summary.errors.push(`session ${sessionId}: ${errorMessage(error)}`);
@@ -270,7 +314,7 @@ export function createIngestService(deps: IngestDeps): IngestService {
       const seen = new Set<string>();
       for (const source of sources) {
         seen.add(source.fileKey);
-        await safeIngestFile(adapter, source, false, run);
+        await safeIngestFile(adapter, source, run);
       }
       for (const known of listSourceFiles(db, adapter.id)) {
         if (!seen.has(known.fileKey) && !known.missingOnDisk) {
@@ -296,7 +340,7 @@ export function createIngestService(deps: IngestDeps): IngestService {
         if (!source) continue;
         if (handled.has(source.fileKey)) break;
         handled.add(source.fileKey);
-        await safeIngestFile(adapter, source, isMeta, run);
+        await safeIngestFile(adapter, source, run);
         break;
       }
     }

@@ -5,7 +5,7 @@ import type { LineParseResult, ParseContext, ProviderAdapter, SourceFile } from 
 import { asNumber, asObject, asString } from './json';
 import { parseLine } from './parse-line';
 
-const PARSER_VERSION = '1';
+const PARSER_VERSION = '2';
 const AGENT_FILE = /^agent-(.+)\.jsonl$/;
 
 export interface ClaudeCodeAdapterOptions {

@@ -244,3 +244,18 @@ describe('parseLine robustness', () => {
     expect(result.ok && (result.records[0] as ModelRequestRecord).usage).toMatchObject({ inputTokens: 0, outputTokens: 2 });
   });
 });
+
+describe('subagent event isolation', () => {
+  it.each(['turn_duration', 'compact_boundary', 'api_error'])('does not turn subagent %s into a main-thread event', (subtype) => {
+    const record = { type: 'system', subtype, timestamp: '2026-11-29T10:00:00Z', durationMs: 5000, content: 'agent failed' };
+    for (const [source, extra] of [[sub, {}], [main, { isSidechain: true, agentId: 'inline-agent' }]] as const) {
+      expect(parseLine(JSON.stringify({ ...record, ...extra }), { source, lineNumber: 1 })).toEqual({ ok: true, records: [] });
+    }
+  });
+
+  it('does not let a synthetic subagent error mark the main task as failed', () => {
+    const record = { type: 'assistant', timestamp: '2026-11-29T10:00:00Z', isApiErrorMessage: true,
+      message: { id: 'error-message', model: '<synthetic>', content: [{ type: 'text', text: 'agent failed' }] } };
+    expect(parseLine(JSON.stringify(record), { source: sub, lineNumber: 1 })).toEqual({ ok: true, records: [] });
+  });
+});

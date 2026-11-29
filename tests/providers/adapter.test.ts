@@ -10,7 +10,7 @@ const adapter = createClaudeCodeAdapter({ projectsDir: dir });
 describe('claude code adapter', () => {
   it('identifies itself and watches the projects directory', () => {
     expect(adapter.id).toBe('claude-code');
-    expect(adapter.parserVersion).toBe('1');
+    expect(adapter.parserVersion).toBe('2');
     expect(adapter.roots()).toEqual([dir]);
   });
 

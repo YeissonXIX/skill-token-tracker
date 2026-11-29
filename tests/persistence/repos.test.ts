@@ -2,7 +2,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { NormalizedRecord } from '@/core/domain/types';
 import { findSessionsSharingMessages, loadSessionBuildInput, loadSessionRecords } from '@/persistence/build-input-repo';
-import { openDatabase } from '@/persistence/db';
+import { migrate, openDatabase } from '@/persistence/db';
 import { auxiliaryTokens, primaryModel, writeDerivedSession } from '@/persistence/derived-repo';
 import { createRecordWriter } from '@/persistence/records-repo';
 import { upsertSourceFile, newSourceFileState } from '@/persistence/source-files-repo';
@@ -20,7 +20,7 @@ function rows(table: string): Array<Record<string, unknown>> {
 describe('database', () => {
   it('applies the schema once and sets user_version', () => {
     const version = db.prepare('PRAGMA user_version').get();
-    expect(version).toEqual({ user_version: 1 });
+    expect(version).toEqual({ user_version: 2 });
     expect(rows('sessions')).toEqual([]);
   });
 });
@@ -150,4 +150,15 @@ describe('derived writer', () => {
     expect(rows('tasks')).toHaveLength(0);
     expect(rows('sessions')).toHaveLength(1);
   });
+});
+
+it('upgrades a version 1 database without losing records and schedules existing sessions for rebuild', () => {
+  createRecordWriter(db, fakeMerge).write([request()]);
+  upsertSourceFile(db, newSourceFileState({ provider: 'claude-code', absolutePath: '/x/s1.jsonl', fileKey: 's1.jsonl', sessionId: 's1', role: 'main', agentId: null }, '1'));
+  db.exec('DROP TABLE pending_session_builds; PRAGMA user_version = 1');
+  migrate(db);
+  migrate(db);
+  expect(db.prepare('SELECT * FROM pending_session_builds ORDER BY session_id').all()).toEqual([{ session_id: 's1' }]);
+  expect(rows('model_requests')).toHaveLength(1);
+  expect(db.prepare('PRAGMA user_version').get()).toEqual({ user_version: 2 });
 });

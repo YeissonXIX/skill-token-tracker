@@ -162,3 +162,27 @@ describe('reserved end and empty definitions', () => {
     expect(task.skillDefinitions[0]?.declaredSteps.map((s) => s.id)).toEqual(['a']);
   });
 });
+
+describe('skill-scoped step identities', () => {
+  it('does not hide an unmarked step because another skill used the same marker', () => {
+    const r = new Recorder().prompt('go').skillContent('outer', ['a', 'b'])
+      .request('m1', U, { markers: ['a'], skillName: 'outer' })
+      .skillContent('inner', ['a', 'b'])
+      .request('m2', U, { markers: ['b'], skillName: 'inner' });
+    const task = firstTask(r);
+    expect(task.unmarkedDeclaredStepIds).toEqual([
+      { skillName: 'outer', stepId: 'b' }, { skillName: 'inner', stepId: 'a' },
+    ]);
+    expect(task.steps[0]?.possibleUnmarkedStepIds).toEqual(['b']);
+    expect(task.steps[0]?.precision).toBe('estimated');
+  });
+
+  it('does not use a different skill definition to label an explicitly attributed request', () => {
+    const r = new Recorder().prompt('go').skillContent('outer', ['a'])
+      .request('m1', U, { markers: ['a'], skillName: 'unloaded' });
+    const step = firstTask(r).steps[0];
+    expect(step?.skillName).toBe('unloaded');
+    expect(step?.label).toBe('a');
+    expect(step?.isUndeclared).toBe(false);
+  });
+});

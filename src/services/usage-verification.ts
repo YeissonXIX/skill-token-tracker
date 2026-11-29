@@ -35,6 +35,8 @@ export async function verifyUsage(sessionKey: string, db: DatabaseSync = getDb()
   const dir = main.absolutePath.replace(/\.jsonl$/, '');
   const subagentDir = dir !== main.absolutePath && fs.existsSync(dir) && fs.statSync(dir).isDirectory() ? dir : null;
   const reconciliation = JSON.parse(str(row, 'reconciliation_json')) as ReconciliationModel;
+  // Capture both tracker values before yielding to the CLI: a sync may finish while it runs.
+  const trackerReport = queryLastProviderReport(db, sessionId);
 
   let report;
   try {
@@ -44,7 +46,7 @@ export async function verifyUsage(sessionKey: string, db: DatabaseSync = getDb()
   }
   const comparison = compareUsage({
     claude: report.byModel,
-    trackerReport: queryLastProviderReport(db, sessionId),
+    trackerReport,
     trackerTranscript: reconciliation.transcriptByModel,
   });
   return { ...comparison, checkedAt: report.checkedAt, modelRequests: report.modelRequests, apiDurationMs: report.apiDurationMs };

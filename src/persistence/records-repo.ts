@@ -137,3 +137,15 @@ export function createRecordWriter(db: DatabaseSync, merge: MergeModelRequest): 
     },
   };
 }
+
+/** Invalidates this file's previous parse before an atomic full replacement. Missing files
+ * are never passed here: their historical data remains available. */
+export function clearSourceRecords(db: DatabaseSync, fileKey: string, sessionId: string, role: 'main' | 'subagent', agentId: string | null): void {
+  db.prepare(`DELETE FROM tool_calls WHERE (session_id, message_id) IN
+    (SELECT session_id, message_id FROM model_requests WHERE file_key = ?)`).run(fileKey);
+  for (const table of ['model_requests', 'user_turns', 'session_events', 'provider_reports']) {
+    db.prepare(`DELETE FROM ${table} WHERE file_key = ?`).run(fileKey);
+  }
+  db.prepare('DELETE FROM requests_sent WHERE session_id = ? AND agent_id IS ?').run(sessionId, agentId);
+  if (role === 'main') db.prepare('DELETE FROM session_meta WHERE session_id = ?').run(sessionId);
+}

@@ -47,10 +47,18 @@ function coversTranscript(reported: Counters, transcript: Counters): boolean {
   });
 }
 
+/** TTL splits may be absent in older reports. Clamp the combined cache gap, never each
+ * TTL independently: doing so would turn a representation change into extra tokens. */
+function clampDifference(diff: TokenUsage): TokenUsage {
+  const totalCacheWrite = Math.max(0, cacheWriteTokens(diff));
+  const cacheWrite1hTokens = Math.min(totalCacheWrite, Math.max(0, diff.cacheWrite1hTokens));
+  return { ...clampUsage(diff), cacheWrite1hTokens, cacheWrite5mTokens: totalCacheWrite - cacheWrite1hTokens };
+}
+
 function auxiliary(reported: Counters, transcript: Counters): Counters {
   const out: Counters = {};
   for (const model of modelsOf(reported, transcript)) {
-    out[model] = clampUsage(subtractUsage(get(reported, model), get(transcript, model)));
+    out[model] = clampDifference(subtractUsage(get(reported, model), get(transcript, model)));
   }
   return out;
 }
@@ -90,7 +98,7 @@ export function reconcile(input: ReconciliationInput): ReconciliationModel {
       if (checked(diff).some((v) => v < 0)) {
         return result('unverified', null, 'Fork counters are lower than the parent report at the branch point.');
       }
-      adjusted[model] = clampUsage(diff);
+      adjusted[model] = clampDifference(diff);
     }
     if (!coversTranscript(adjusted, transcriptByModel)) {
       return result('unverified', null, 'Reported usage is lower than the transcript.');

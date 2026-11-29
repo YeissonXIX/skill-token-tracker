@@ -105,3 +105,27 @@ describe('reconciliation', () => {
     expect(reconciliation.auxiliaryByModel[M]).toEqual(emptyUsage());
   });
 });
+
+describe('cache write reconciliation across TTL representations', () => {
+  it('keeps auxiliary cache writes equal to the aggregate gap when TTL categories differ', () => {
+    const result = reconcile({
+      transcriptByModel: counters(usage(0, 0, 0, 100, 0)),
+      snapshots: [counters(usage(0, 0, 0, 0, 120))], forkParent: null,
+    });
+    expect(result.status).toBe('verified');
+    const aux = result.auxiliaryByModel[M]!;
+    expect(aux.cacheWrite5mTokens + aux.cacheWrite1hTokens).toBe(20);
+  });
+
+  it('subtracts the fork baseline by aggregate cache writes without inflating owned usage', () => {
+    const result = reconcile({
+      transcriptByModel: counters(usage(0, 0, 0, 0, 20)),
+      snapshots: [counters(usage(0, 0, 0, 0, 120))],
+      forkParent: { sessionId: 'parent', reportAtBranch: counters(usage(0, 0, 0, 100, 0)) },
+    });
+    expect(result.status).toBe('fork_adjusted');
+    const report = result.reportedByModel![M]!;
+    expect(report.cacheWrite5mTokens + report.cacheWrite1hTokens).toBe(20);
+    expect(result.auxiliaryByModel[M]).toEqual(emptyUsage());
+  });
+});

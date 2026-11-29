@@ -21,7 +21,7 @@ export interface FileStat {
 
 export type ReadDecision =
   | { action: 'skip' }
-  | { action: 'read'; fromOffset: number; reason: 'new' | 'append' | 'inode_changed' | 'shrunk' | 'parser_changed' };
+  | { action: 'read'; fromOffset: number; reason: 'new' | 'append' | 'inode_changed' | 'shrunk' | 'parser_changed' | 'rewritten' };
 
 export function decideRead(previous: CursorState | null, stat: FileStat, parserVersion: string): ReadDecision {
   if (!previous) return { action: 'read', fromOffset: 0, reason: 'new' };
@@ -29,6 +29,6 @@ export function decideRead(previous: CursorState | null, stat: FileStat, parserV
   if (previous.inode !== null && previous.inode !== stat.inode) return { action: 'read', fromOffset: 0, reason: 'inode_changed' };
   if (stat.sizeBytes < previous.byteOffset || stat.sizeBytes < previous.sizeBytes) return { action: 'read', fromOffset: 0, reason: 'shrunk' };
   if (stat.sizeBytes === previous.sizeBytes && stat.mtimeMs === previous.mtimeMs) return { action: 'skip' };
-  if (stat.sizeBytes === previous.byteOffset && stat.sizeBytes === previous.sizeBytes) return { action: 'skip' };
+  if (stat.sizeBytes === previous.sizeBytes) return { action: 'read', fromOffset: 0, reason: 'rewritten' };
   return { action: 'read', fromOffset: previous.byteOffset, reason: 'append' };
 }

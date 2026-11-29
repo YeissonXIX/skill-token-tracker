@@ -17,7 +17,16 @@ function readSchema(): string {
 }
 
 /** Ordered list; append new versions here. `schema.sql` is version 1. */
-const MIGRATIONS: Migration[] = [{ version: 1, apply: (db) => db.exec(readSchema()) }];
+const MIGRATIONS: Migration[] = [
+  { version: 1, apply: (db) => db.exec(readSchema()) },
+  {
+    version: 2,
+    apply: (db) => db.exec(`
+      CREATE TABLE pending_session_builds (session_id TEXT PRIMARY KEY);
+      INSERT OR IGNORE INTO pending_session_builds SELECT DISTINCT session_id FROM source_files;
+    `),
+  },
+];
 
 function userVersion(db: DatabaseSync): number {
   const row = db.prepare('PRAGMA user_version').get();
