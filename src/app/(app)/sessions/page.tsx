@@ -37,18 +37,14 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
     <>
       <LiveRefresh active={page.items.some((s) => s.isActive)} />
       <Breadcrumbs items={[{ label: 'Sessions' }]} />
-      <PageHeader
-        title="Sessions"
-        subtitle="Token consumption per Claude Code session."
-        actions={<SyncButton />}
-      />
+      <PageHeader title="Sessions" subtitle="Token consumption per Claude Code session." actions={<SyncButton />} />
       <MetricGrid>
         <MetricCard label="Total sessions" value={formatTokens(summary.totalSessions)} />
         <MetricCard label="Total tasks" value={formatTokens(summary.totalTasks)} />
         <MetricCard
           label="Total tokens"
-          value={formatTokens(summary.totalTokens)}
-          subValue={`+${formatTokens(summary.totalAuxiliaryTokens)} unattributed auxiliary`}
+          value={formatTokens(summary.totalTokens + summary.totalAuxiliaryTokens)}
+          subValue={`${formatTokens(summary.totalTokens)} in tasks + ${formatTokens(summary.totalAuxiliaryTokens)} auxiliary`}
           help={metricDefinitions.totalTokens}
         />
         <MetricCard label="Total duration" value={formatDuration(summary.totalDurationMs)} help={metricDefinitions.durationReported} />

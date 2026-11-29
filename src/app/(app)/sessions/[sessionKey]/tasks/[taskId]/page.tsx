@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { EmptyState } from '@/components/EmptyState';
 import { LiveRefresh } from '@/components/LiveRefresh';
@@ -125,11 +124,7 @@ export default async function TaskDetailsPage({
         <MetricCard label="Skill" value={task.skillNames.join(', ') || '-'} />
       </MetricGrid>
       <p className="text-xs text-content-muted">
-        Session-level auxiliary requests are not included in task totals.{' '}
-        <Link href={`${sessionHref(sessionKey)}#reconciliation`} className="text-primary underline">
-          See the session data accuracy
-        </Link>
-        .
+        Session-level auxiliary requests are not included in task totals.
       </p>
 
       {task.steps.length === 0 ? (

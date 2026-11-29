@@ -12,7 +12,7 @@ const tones: Record<AgreementStatus, Tone> = { exact: 'success', close: 'warning
 const labels: Record<AgreementStatus, string> = { exact: 'Exact', close: 'Close', diverged: 'Diverged', unavailable: 'Not verified' };
 
 export function ClaudeReportedTokensCard({ trackedTokens }: { trackedTokens: number }) {
-  const { result } = useVerifyUsage();
+  const { result, error } = useVerifyUsage();
   const reportedTotal = result && result.verdict !== 'no_report' ? result.rows.reduce((sum, r) => sum + r.claude, 0) : null;
   const a = computeUsageAgreement(trackedTokens, reportedTotal);
   const unavailable = a.status === 'unavailable';
@@ -37,7 +37,9 @@ export function ClaudeReportedTokensCard({ trackedTokens }: { trackedTokens: num
             {formatTokens(a.difference)}
           </span>
         ) : (
-          <span className="text-xs text-content-muted">Run Verify Usage in Data Accuracy</span>
+          <span className="text-xs text-content-muted">
+            {error ?? (result?.verdict === 'no_report' ? 'Claude Code has no usage report yet' : 'Run Verify Usage above')}
+          </span>
         )}
       </div>
     </Card>

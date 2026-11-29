@@ -39,7 +39,7 @@ export function SessionsTable({ sessions }: SessionsTableProps) {
       ),
     },
     { key: 'tasks', header: 'Tasks', align: 'right', render: (s) => String(s.taskCount) },
-    { key: 'tokens', header: 'Total tokens', align: 'right', render: (s) => formatTokens(s.totalTokens) },
+    { key: 'tokens', header: 'Total tokens', align: 'right', render: (s) => formatTokens(s.totalTokens + s.auxiliaryTokens) },
     { key: 'duration', header: 'Duration', align: 'right', render: (s) => formatDuration(s.durationMs) },
     { key: 'reconciliation', header: 'Reconciliation', render: (s) => <ReconciliationBadge status={s.reconciliationStatus} /> },
   ];

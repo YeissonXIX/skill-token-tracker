@@ -216,8 +216,9 @@ consistency rules, so any inconsistency surfaces as `unverified`.
 
 ### 6.1 Verify Usage
 
-The "Verify Usage" button runs Claude Code's own `/usage` command and compares it with the tracker,
-per model for input, output, cache read and cache write.
+The "Verify Usage" button (primary action in the session page header) runs Claude Code's own `/usage`
+command and compares it with the tracker, per model for input, output, cache read and cache write. The
+result feeds the "Claude Code reported tokens" card (6.2); there is no separate per-model breakdown in the UI.
 
 - Mechanism: the session's main transcript (and its subagent directory) is copied to a temp
   config dir and `claude --bare -p "/usage" --resume <id> --output-format json` runs there with
@@ -225,7 +226,7 @@ per model for input, output, cache read and cache write.
   passed or modified and `~/.claude` is never written.
 - Safety: API-key and OAuth env vars are removed, and the result is rejected unless
   `local_command == "usage"`, `num_turns == 0`, `duration_api_ms == 0` and `is_error == false`
-  (proof that no model request happened). The UI shows "0 model requests, 0 ms API time".
+  (proof that no model request happened).
 - Semantics: `/usage` prints Claude Code's in-memory counters, restored on resume from the LAST
   `cost-state` record. It is not an independent API measurement: it is Claude Code's own reading
   of the same data, so it validates the tracker's import of the provider report.
@@ -244,7 +245,9 @@ cache read and cache write over all models) from the last Verify Usage run in th
 never re-run on render). Before a run, or when the verdict is `no_report` or the reported total is 0, it shows
 "Not verified" (gray), never 0.
 
-- `difference = tracked - reported`, `tracked` = the session's Total tokens.
+- `difference = tracked - reported`, `tracked` = session total = transcript + auxiliary (the session Total tokens card,
+  with the split as its sub-value). Comparing the transcript alone would
+  count auxiliary requests (titling, suggestions, compaction) as a divergence.
 - `agreement = clamp(1 - |tracked - reported| / reported, 0, 1) * 100`.
 - Green (`success`): difference is exactly 0 tokens (shown as 100%). Yellow (`warning`): 99% <= agreement < 100%.
   Red (`danger`): agreement < 99%. Gray (`neutral`): unavailable.

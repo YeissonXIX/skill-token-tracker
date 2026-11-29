@@ -55,7 +55,7 @@ export function querySessionRows(
   offset: number,
 ): Row[] {
   const w = where(filters);
-  const order = sort === 'total_tokens' ? 'total_tokens DESC, last_activity_at DESC' : 'last_activity_at DESC';
+  const order = sort === 'total_tokens' ? '(total_tokens + auxiliary_tokens) DESC, last_activity_at DESC' : 'last_activity_at DESC';
   return all(
     db,
     `SELECT session_key, session_id, title, project_name, provider, primary_model, models_json, first_activity_at,

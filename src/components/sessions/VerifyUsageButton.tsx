@@ -1,23 +1,20 @@
 'use client';
 
 import { useState } from 'react';
-import { useVerifyUsage } from '@/components/sessions/VerifyUsageProvider';
 import { LoaderCircleIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Notice } from '@/components/Notice';
-import { VerifyUsageResult, type VerifyUsageResponse } from '@/components/sessions/VerifyUsageResult';
-import { verifyUsageDefinitions } from '@/components/metric-definitions';
 import { InfoTooltip } from '@/components/InfoTooltip';
+import { verifyUsageDefinitions } from '@/components/metric-definitions';
+import { useVerifyUsage, type VerifyUsageResponse } from '@/components/sessions/VerifyUsageProvider';
 
 export interface VerifyUsageButtonProps {
   sessionKey: string;
 }
 
-/** POST /api/sessions/:key/verify-usage: runs Claude Code's local /usage on a copy and compares it. */
+/** POST /api/sessions/:key/verify-usage: runs Claude Code's local /usage on a copy. Runs only on click. */
 export function VerifyUsageButton({ sessionKey }: VerifyUsageButtonProps) {
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const { result, setResult } = useVerifyUsage();
+  const { setResult, setError } = useVerifyUsage();
 
   const verify = async (): Promise<void> => {
     setBusy(true);
@@ -39,20 +36,12 @@ export function VerifyUsageButton({ sessionKey }: VerifyUsageButtonProps) {
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-2">
-        <Button size="sm" variant="outline" onClick={verify} disabled={busy}>
-          {busy ? <LoaderCircleIcon className="animate-spin" aria-hidden /> : null}
-          {busy ? 'Verifying' : 'Verify Usage'}
-        </Button>
-        <InfoTooltip text={verifyUsageDefinitions.overview} label="About: Verify Usage" />
-      </div>
-      {error ? (
-        <Notice tone="warning" title="Verification failed">
-          <p className="text-xs text-content-secondary">{error}</p>
-        </Notice>
-      ) : null}
-      {result ? <VerifyUsageResult result={result} /> : null}
+    <div className="flex items-center gap-1">
+      <Button size="sm" onClick={verify} disabled={busy}>
+        {busy ? <LoaderCircleIcon className="animate-spin" aria-hidden /> : null}
+        {busy ? 'Verifying' : 'Verify Usage'}
+      </Button>
+      <InfoTooltip text={verifyUsageDefinitions.overview} label="About: Verify Usage" />
     </div>
   );
 }
