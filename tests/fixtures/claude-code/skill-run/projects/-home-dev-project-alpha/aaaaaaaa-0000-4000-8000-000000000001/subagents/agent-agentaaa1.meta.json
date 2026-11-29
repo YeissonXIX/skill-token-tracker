@@ -1,0 +1,9 @@
+{
+  "agentType": "general-purpose",
+  "isBuiltIn": true,
+  "description": "Summarize file",
+  "toolUseId": "toolu_ag1",
+  "spawnDepth": 1,
+  "model": "claude-haiku-5-5",
+  "finished": true
+}
