@@ -1,8 +1,4 @@
-import { withGluestackUI } from '@gluestack/ui-next-adapter';
-
 /** @type {import('next').NextConfig} */
-const nextConfig = {
-  transpilePackages: [],
-};
+const nextConfig = {};
 
-export default withGluestackUI(nextConfig);
+export default nextConfig;

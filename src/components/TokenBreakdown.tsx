@@ -1,6 +1,4 @@
-import { Box } from '@/components/ui/box';
-import { HStack } from '@/components/ui/hstack';
-import { Text } from '@/components/ui/text';
+import { Card } from '@/components/ui/card';
 import { formatShare, formatTokens } from '@/lib/format';
 import { tokenCategoryLabels, tokenCategoryOrder, type TokenCategory } from '@/theme/tokens';
 import { InfoTooltip } from './InfoTooltip';
@@ -35,43 +33,43 @@ export function TokenBreakdown({ values }: TokenBreakdownProps) {
   );
 
   return (
-    <Box className="gap-3 rounded-lg border border-border bg-surface p-3">
-      <Box className="h-3 w-full flex-row overflow-hidden rounded-sm bg-elevated">
+    <Card className="gap-3 p-3 shadow-none">
+      <div className="flex h-3 w-full overflow-hidden rounded-sm bg-elevated">
         {tokenCategoryOrder.map((key) =>
           values[key] > 0 && total > 0 ? (
-            <Box
+            <div
               key={key}
               className={tokenBarClasses[key]}
               style={{ width: `${(values[key] / total) * 100}%` }}
             />
           ) : null,
         )}
-      </Box>
-      <Box className="gap-1">
+      </div>
+      <div className="flex flex-col gap-1">
         {tokenCategoryOrder.map((key) => {
           const isLargest = total > 0 && key === largest;
           return (
-            <HStack
+            <div
               key={key}
-              className={`items-center justify-between gap-3 rounded-md px-2 py-1 ${isLargest ? 'bg-elevated' : ''}`}
+              className={`flex items-center justify-between gap-3 rounded-md px-2 py-1 ${isLargest ? 'bg-elevated' : ''}`}
             >
-              <HStack space="sm" className="items-center">
-                <Box className={`h-2.5 w-2.5 rounded-sm ${tokenBarClasses[key]}`} />
-                <Text className={`text-sm ${isLargest ? 'font-medium text-foreground' : 'text-content-secondary'}`}>
+              <div className="flex items-center gap-2">
+                <span className={`size-2.5 rounded-sm ${tokenBarClasses[key]}`} />
+                <span className={`text-sm ${isLargest ? 'font-medium text-foreground' : 'text-content-secondary'}`}>
                   {tokenCategoryLabels[key]}
-                </Text>
+                </span>
                 <InfoTooltip text={help[key]} label={`About: ${tokenCategoryLabels[key]}`} />
-              </HStack>
-              <HStack space="md" className="items-center">
-                <Text className="text-sm tabular-nums text-foreground">{formatTokens(values[key])}</Text>
-                <Text className="w-14 text-right text-xs tabular-nums text-content-muted">
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="text-sm tabular-nums text-foreground">{formatTokens(values[key])}</span>
+                <span className="w-14 text-right text-xs tabular-nums text-content-muted">
                   {formatShare(values[key], total)}
-                </Text>
-              </HStack>
-            </HStack>
+                </span>
+              </div>
+            </div>
           );
         })}
-      </Box>
-    </Box>
+      </div>
+    </Card>
   );
 }

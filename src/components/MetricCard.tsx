@@ -1,6 +1,4 @@
-import { Box } from '@/components/ui/box';
-import { HStack } from '@/components/ui/hstack';
-import { Text } from '@/components/ui/text';
+import { Card } from '@/components/ui/card';
 import { InfoTooltip } from './InfoTooltip';
 
 export interface MetricCardProps {
@@ -16,14 +14,14 @@ export interface MetricCardProps {
 
 export function MetricCard({ label, value, subValue, help, markerClassName }: MetricCardProps) {
   return (
-    <Box className="gap-1 rounded-lg border border-border bg-surface px-3 py-3">
-      <HStack space="xs" className="items-center">
-        {markerClassName ? <Box className={`h-2 w-2 rounded-full ${markerClassName}`} /> : null}
-        <Text className="text-xs text-content-secondary">{label}</Text>
+    <Card className="gap-1 px-3 py-3 shadow-none">
+      <div className="flex items-center gap-1">
+        {markerClassName ? <span className={`size-2 rounded-full ${markerClassName}`} /> : null}
+        <span className="text-xs text-content-secondary">{label}</span>
         {help ? <InfoTooltip text={help} label={`About: ${label}`} /> : null}
-      </HStack>
-      <Text className="text-xl font-semibold text-foreground">{value}</Text>
-      {subValue ? <Text className="text-xs text-content-muted">{subValue}</Text> : null}
-    </Box>
+      </div>
+      <p className="text-xl font-semibold text-foreground">{value}</p>
+      {subValue ? <p className="text-xs text-content-muted">{subValue}</p> : null}
+    </Card>
   );
 }

@@ -27,7 +27,7 @@ Data Persistence     src/persistence     replace derived rows of that session (o
 Services             src/services        read models (src/services/types.ts)
         │
         ▼
-User Interface       src/app, src/components   Next.js 15 App Router + Gluestack UI v4 + Recharts
+User Interface       src/app, src/components   Next.js 16 App Router + shadcn/ui (Tailwind CSS v4) + Recharts
 ```
 
 ## Rules

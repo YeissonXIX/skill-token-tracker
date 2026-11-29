@@ -1,9 +1,9 @@
 /**
- * Single source of design tokens. Pure data: no imports, so it can be read by
- * tailwind.config.ts (Node), the Gluestack provider config and Recharts helpers.
+ * Single source of color tokens. Pure data: no imports, so it can be read by the root layout
+ * (which injects `cssVariables` as CSS variables) and by Recharts helpers.
  *
- * Colors are RGB triplets ("r g b") because Gluestack/Tailwind consume them as
- * `rgb(var(--token) / <alpha>)`.
+ * Colors are RGB triplets ("r g b"); src/globals.css maps each variable to a Tailwind color
+ * as `rgb(var(--token))`. Typography and radii live in src/globals.css (`@theme`).
  */
 
 export type Rgb = string;
@@ -63,23 +63,9 @@ export const precisionColors = {
   unattributed: '148 163 184',
 } as const satisfies Record<string, Rgb>;
 
-export const typography = {
-  fontFamily: {
-    sans: 'Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif',
-    mono: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
-  },
-  /** px sizes; compact scale for dense data screens. */
-  fontSize: { xs: 11, sm: 12, base: 13, md: 14, lg: 16, xl: 20, '2xl': 24 },
-} as const;
-
-/** px values, 4px base. */
-export const spacing = { 0: 0, 1: 4, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 8: 32, 10: 40 } as const;
-
-export const radii = { sm: 4, md: 6, lg: 8, full: 9999 } as const;
-
-/** Names of the CSS variables exposed to Tailwind and Gluestack. */
+/** CSS variables exposed to Tailwind and shadcn/ui (see src/globals.css). */
 export const cssVariables = {
-  // Gluestack semantic names
+  // shadcn/ui semantic names
   '--background': palette.background,
   '--foreground': palette.textPrimary,
   '--card': palette.surface,

@@ -1,8 +1,7 @@
 'use client';
 
-import { Icon, InfoIcon } from '@/components/ui/icon';
-import { Pressable } from '@/components/ui/pressable';
-import { Tooltip, TooltipContent, TooltipText } from '@/components/ui/tooltip';
+import { InfoIcon } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 export interface InfoTooltipProps {
   text: string;
@@ -10,21 +9,25 @@ export interface InfoTooltipProps {
   label?: string;
 }
 
-/** Small "i" icon that shows `text` in a tooltip on hover/focus. */
+/**
+ * Small "i" icon that shows `text` in a tooltip on hover/focus. The trigger is a `span` with
+ * role="button" (not a `button`) because it is also rendered inside accordion triggers.
+ */
 export function InfoTooltip({ text, label = 'More information' }: InfoTooltipProps) {
   return (
-    <Tooltip
-      placement="top"
-      openDelay={150}
-      trigger={(triggerProps) => (
-        <Pressable {...triggerProps} aria-label={label} className="rounded-full">
-          <Icon as={InfoIcon} size="xs" className="text-content-muted" />
-        </Pressable>
-      )}
-    >
-      <TooltipContent className="max-w-xs bg-elevated border border-border-strong">
-        <TooltipText className="text-xs leading-4 text-foreground">{text}</TooltipText>
-      </TooltipContent>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span
+          role="button"
+          tabIndex={0}
+          aria-label={label}
+          onClick={(event) => event.stopPropagation()}
+          className="inline-flex cursor-help rounded-full text-content-muted outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        >
+          <InfoIcon className="size-3.5" aria-hidden />
+        </span>
+      </TooltipTrigger>
+      <TooltipContent side="top">{text}</TooltipContent>
     </Tooltip>
   );
 }

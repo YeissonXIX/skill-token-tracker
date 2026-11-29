@@ -10,9 +10,7 @@ import {
   tokenCategoryOrder,
   type TokenCategory,
 } from '@/theme/tokens';
-import { Box } from '@/components/ui/box';
-import { HStack } from '@/components/ui/hstack';
-import { Text } from '@/components/ui/text';
+import { Card } from '@/components/ui/card';
 import { precisionLabels } from './metric-definitions';
 import { tokenBarClasses, type TokenCategoryValues } from './TokenBreakdown';
 
@@ -131,8 +129,8 @@ export function StepBarChart(props: StepBarChartProps) {
   };
 
   return (
-    <Box className="gap-2 rounded-lg border border-border bg-surface p-3">
-      <Box style={{ width: '100%', height }}>
+    <Card className="gap-2 p-3 shadow-none">
+      <div style={{ width: '100%', height }}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={data}
@@ -211,27 +209,27 @@ export function StepBarChart(props: StepBarChartProps) {
             )}
           </BarChart>
         </ResponsiveContainer>
-      </Box>
-      <HStack space="md" className="flex-wrap items-center">
+      </div>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         {single ? (
-          <HStack space="xs" className="items-center">
-            <Box className="h-2.5 w-2.5 rounded-sm bg-primary" />
-            <Text className="text-xs text-content-secondary">
+          <div className="flex items-center gap-1">
+            <span className="size-2.5 rounded-sm bg-primary" />
+            <span className="text-xs text-content-secondary">
               {props.mode === 'single' ? props.valueLabel : ''}
-            </Text>
-          </HStack>
+            </span>
+          </div>
         ) : (
           tokenCategoryOrder.map((k) => (
-            <HStack key={k} space="xs" className="items-center">
-              <Box className={`h-2.5 w-2.5 rounded-sm ${tokenBarClasses[k]}`} />
-              <Text className="text-xs text-content-secondary">{tokenCategoryLabels[k]}</Text>
-            </HStack>
+            <div key={k} className="flex items-center gap-1">
+              <span className={`size-2.5 rounded-sm ${tokenBarClasses[k]}`} />
+              <span className="text-xs text-content-secondary">{tokenCategoryLabels[k]}</span>
+            </div>
           ))
         )}
-        <Text className="text-xs text-content-muted">
+        <span className="text-xs text-content-muted">
           Row marker: E exact, ~ estimated, ? unattributed
-        </Text>
-      </HStack>
-    </Box>
+        </span>
+      </div>
+    </Card>
   );
 }

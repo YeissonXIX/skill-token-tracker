@@ -2,9 +2,7 @@
 
 import { useMemo, useState, type ReactNode } from 'react';
 import type { CausalBucket } from '@/core/domain/types';
-import { Box } from '@/components/ui/box';
-import { Button, ButtonText } from '@/components/ui/button';
-import { Text } from '@/components/ui/text';
+import { Button } from '@/components/ui/button';
 import { InfoTooltip } from '@/components/InfoTooltip';
 import { StepBarChart } from '@/components/StepBarChart';
 import { metricDefinitions } from '@/components/metric-definitions';
@@ -33,24 +31,24 @@ function Segmented<T extends string>({
   label: string;
 }) {
   return (
-    <Box className="flex-row items-center gap-2" aria-label={label}>
+    <div role="group" className="flex items-center gap-2" aria-label={label}>
       {options.map((option) => {
         const active = option.value === value;
         return (
-          <Box key={option.value} className="flex-row items-center gap-1">
+          <div key={option.value} className="flex items-center gap-1">
             <Button
               size="sm"
               variant={active ? 'default' : 'outline'}
-              onPress={() => onChange(option.value)}
-              aria-selected={active}
+              onClick={() => onChange(option.value)}
+              aria-pressed={active}
             >
-              <ButtonText>{option.label}</ButtonText>
+              {option.label}
             </Button>
             {option.help ? <InfoTooltip text={option.help} label={`About: ${option.label}`} /> : null}
-          </Box>
+          </div>
         );
       })}
-    </Box>
+    </div>
   );
 }
 
@@ -61,10 +59,10 @@ export function StepsSection({ steps, causalBuckets, notices, details }: StepsSe
   const causal = useMemo(() => buildCausalRows(steps, causalBuckets, grouping), [steps, causalBuckets, grouping]);
 
   return (
-    <Box className="gap-3">
-      <Box className="flex-row flex-wrap items-center justify-between gap-3">
-        <Text className="text-sm font-semibold text-foreground">Token consumption by step</Text>
-        <Box className="flex-row flex-wrap items-center gap-4">
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-sm font-semibold text-foreground">Token consumption by step</h2>
+        <div className="flex flex-wrap items-center gap-4">
           <Segmented
             label="Measure"
             value={measure}
@@ -83,8 +81,8 @@ export function StepsSection({ steps, causalBuckets, notices, details }: StepsSe
               { value: 'grouped', label: 'Grouped by step' },
             ]}
           />
-        </Box>
-      </Box>
+        </div>
+      </div>
       {notices}
       {measure === 'requests' ? (
         <StepBarChart rows={stacked} />
@@ -92,6 +90,6 @@ export function StepsSection({ steps, causalBuckets, notices, details }: StepsSe
         <StepBarChart mode="single" valueLabel="Tokens caused by step (estimated)" rows={causal} />
       )}
       {details}
-    </Box>
+    </div>
   );
 }

@@ -1,6 +1,4 @@
 import Link from 'next/link';
-import { Box } from '@/components/ui/box';
-import { Text } from '@/components/ui/text';
 
 export interface BreadcrumbItem {
   label: string;
@@ -13,24 +11,24 @@ export interface BreadcrumbsProps {
 
 export function Breadcrumbs({ items }: BreadcrumbsProps) {
   return (
-    <Box className="flex-row flex-wrap items-center gap-1.5" aria-label="Breadcrumb">
+    <nav className="flex flex-wrap items-center gap-1.5" aria-label="Breadcrumb">
       {items.map((item, index) => {
         const isLast = index === items.length - 1;
         return (
-          <Box key={`${index}-${item.label}`} className="flex-row items-center gap-1.5">
+          <span key={`${index}-${item.label}`} className="flex items-center gap-1.5">
             {item.href && !isLast ? (
-              <Link href={item.href}>
-                <Text className="text-xs text-content-secondary">{item.label}</Text>
+              <Link href={item.href} className="text-xs text-content-secondary hover:text-foreground">
+                {item.label}
               </Link>
             ) : (
-              <Text className={`text-xs ${isLast ? 'text-foreground' : 'text-content-secondary'}`}>
+              <span className={`text-xs ${isLast ? 'text-foreground' : 'text-content-secondary'}`}>
                 {item.label}
-              </Text>
+              </span>
             )}
-            {isLast ? null : <Text className="text-xs text-content-muted">/</Text>}
-          </Box>
+            {isLast ? null : <span className="text-xs text-content-muted">/</span>}
+          </span>
         );
       })}
-    </Box>
+    </nav>
   );
 }

@@ -1,7 +1,4 @@
 import type { ReactNode } from 'react';
-import { Box } from '@/components/ui/box';
-import { Heading } from '@/components/ui/heading';
-import { Text } from '@/components/ui/text';
 
 export interface PageHeaderProps {
   title: string;
@@ -12,14 +9,12 @@ export interface PageHeaderProps {
 
 export function PageHeader({ title, subtitle, actions }: PageHeaderProps) {
   return (
-    <Box className="flex-row flex-wrap items-start justify-between gap-3">
-      <Box className="min-w-0 flex-1 gap-0.5">
-        <Heading size="xl" className="text-foreground">
-          {title}
-        </Heading>
-        {subtitle ? <Text className="text-sm text-content-secondary">{subtitle}</Text> : null}
-      </Box>
-      {actions ? <Box className="flex-row items-center gap-2">{actions}</Box> : null}
-    </Box>
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <h1 className="text-xl font-bold text-foreground">{title}</h1>
+        {subtitle ? <p className="text-sm text-content-secondary">{subtitle}</p> : null}
+      </div>
+      {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
+    </div>
   );
 }

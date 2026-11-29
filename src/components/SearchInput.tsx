@@ -1,10 +1,9 @@
 'use client';
 
-import { Suspense } from 'react';
+import { Suspense, useState, type FormEvent } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
-import { Icon, SearchIcon } from '@/components/ui/icon';
-import { Input, InputField, InputSlot } from '@/components/ui/input';
+import { SearchIcon } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 
 export interface SearchInputProps {
   placeholder?: string;
@@ -27,7 +26,8 @@ function SearchInputInner({
   const params = useSearchParams();
   const [value, setValue] = useState(defaultValue ?? params.get(paramName) ?? '');
 
-  const submit = (): void => {
+  const submit = (event: FormEvent<HTMLFormElement>): void => {
+    event.preventDefault();
     if (onSearch) {
       onSearch(value);
       return;
@@ -40,19 +40,20 @@ function SearchInputInner({
   };
 
   return (
-    <Input className="w-64 border-border-strong bg-surface">
-      <InputSlot className="pl-2">
-        <Icon as={SearchIcon} size="sm" className="text-content-muted" />
-      </InputSlot>
-      <InputField
-        value={value}
-        onChangeText={setValue}
-        onSubmitEditing={submit}
-        placeholder={placeholder}
-        returnKeyType="search"
-        className="text-sm text-foreground"
+    <form role="search" onSubmit={submit} className="relative w-64">
+      <SearchIcon
+        className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-content-muted"
+        aria-hidden
       />
-    </Input>
+      <Input
+        type="search"
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+        placeholder={placeholder}
+        aria-label={placeholder}
+        className="h-8 pl-8 text-sm"
+      />
+    </form>
   );
 }
 

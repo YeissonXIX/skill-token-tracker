@@ -1,5 +1,3 @@
-import { Box } from '@/components/ui/box';
-import { Text } from '@/components/ui/text';
 import { StatusBadge, type Tone } from '@/components/StatusBadge';
 import { formatDuration } from '@/lib/format';
 import type { ToolCallView } from '@/services/types';
@@ -19,23 +17,23 @@ export function formatBytes(bytes: number): string {
 
 export function ToolCallRow({ call }: { call: ToolCallView }) {
   return (
-    <Box className="flex-row flex-wrap items-center gap-x-3 gap-y-1 py-0.5">
-      <Text className="text-xs font-medium text-foreground">{call.name}</Text>
-      {call.label ? <Text className="max-w-[420px] text-xs text-content-secondary" numberOfLines={1}>{call.label}</Text> : null}
-      <Text className="text-[11px] text-content-muted">{call.durationMs === null ? '-' : formatDuration(call.durationMs)}</Text>
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 py-0.5">
+      <span className="text-xs font-medium text-foreground">{call.name}</span>
+      {call.label ? <span className="max-w-[420px] truncate text-xs text-content-secondary">{call.label}</span> : null}
+      <span className="text-[11px] text-content-muted">{call.durationMs === null ? '-' : formatDuration(call.durationMs)}</span>
       <StatusBadge label={call.status} tone={statusTones[call.status]} />
-      {call.resultBytes !== null ? <Text className="text-[11px] text-content-muted">result {formatBytes(call.resultBytes)}</Text> : null}
-    </Box>
+      {call.resultBytes !== null ? <span className="text-[11px] text-content-muted">result {formatBytes(call.resultBytes)}</span> : null}
+    </div>
   );
 }
 
 export function ToolCallList({ calls }: { calls: ToolCallView[] }) {
-  if (calls.length === 0) return <Text className="text-xs text-content-muted">No tool calls.</Text>;
+  if (calls.length === 0) return <span className="text-xs text-content-muted">No tool calls.</span>;
   return (
-    <Box className="gap-0.5">
+    <div className="flex flex-col gap-0.5">
       {calls.map((call) => (
         <ToolCallRow key={call.toolUseId} call={call} />
       ))}
-    </Box>
+    </div>
   );
 }

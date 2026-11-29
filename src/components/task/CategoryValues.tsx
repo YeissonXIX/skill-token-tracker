@@ -1,6 +1,4 @@
 import type { TokenUsage } from '@/core/domain/types';
-import { Box } from '@/components/ui/box';
-import { Text } from '@/components/ui/text';
 import { tokenBarClasses } from '@/components/TokenBreakdown';
 import { formatTokens } from '@/lib/format';
 import { usageToCategories } from '@/lib/usage';
@@ -14,14 +12,14 @@ export interface CategoryValuesProps {
 export function CategoryValues({ usage }: CategoryValuesProps) {
   const values = usageToCategories(usage);
   return (
-    <Box className="flex-row flex-wrap items-center gap-x-3 gap-y-0.5">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
       {tokenCategoryOrder.map((key) => (
-        <Box key={key} className="flex-row items-center gap-1">
-          <Box className={`h-2 w-2 rounded-sm ${tokenBarClasses[key]}`} />
-          <Text className="text-[11px] text-content-muted">{tokenCategoryLabels[key]}</Text>
-          <Text className="text-[11px] tabular-nums text-content-secondary">{formatTokens(values[key])}</Text>
-        </Box>
+        <div key={key} className="flex items-center gap-1">
+          <span className={`size-2 rounded-sm ${tokenBarClasses[key]}`} />
+          <span className="text-[11px] text-content-muted">{tokenCategoryLabels[key]}</span>
+          <span className="text-[11px] tabular-nums text-content-secondary">{formatTokens(values[key])}</span>
+        </div>
       ))}
-    </Box>
+    </div>
   );
 }

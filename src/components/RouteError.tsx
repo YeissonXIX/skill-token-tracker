@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, ButtonText } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { ErrorState } from './ErrorState';
 
 export interface RouteErrorProps {
@@ -14,8 +14,8 @@ export function RouteError({ error, reset }: RouteErrorProps) {
     <ErrorState
       message={error.message || 'The page could not be loaded.'}
       retry={
-        <Button size="sm" variant="outline" onPress={reset}>
-          <ButtonText>Try again</ButtonText>
+        <Button size="sm" variant="outline" onClick={reset}>
+          Try again
         </Button>
       }
     />

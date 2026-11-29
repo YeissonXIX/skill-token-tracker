@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
-import { Input, InputField } from '@/components/ui/input';
+import { Input } from '@/components/ui/input';
 
 export interface DateFilterProps {
   /** Query param ("from" / "to"); value format YYYY-MM-DD. */
@@ -28,17 +28,17 @@ function DateFilterInner({ paramName, placeholder }: DateFilterProps) {
   };
 
   return (
-    <Input className="w-36 border-border-strong bg-surface">
-      <InputField
-        value={value}
-        onChangeText={setValue}
-        onSubmitEditing={submit}
-        onBlur={submit}
-        placeholder={placeholder}
-        className="text-sm text-foreground"
-        aria-label={placeholder}
-      />
-    </Input>
+    <Input
+      value={value}
+      onChange={(event) => setValue(event.target.value)}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter') submit();
+      }}
+      onBlur={submit}
+      placeholder={placeholder}
+      aria-label={placeholder}
+      className="h-8 w-36 text-sm"
+    />
   );
 }
 

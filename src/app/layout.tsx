@@ -1,14 +1,13 @@
 import type { Metadata } from 'next';
 import '@/globals.css';
-import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { cssVariables } from '@/theme/tokens';
-import RnwRegistry from './registry';
 
-// Server-rendered copy of the token CSS variables so the first paint is already themed.
-// The Gluestack provider injects the same values on the client.
-const tokenCss = `:root,.dark{${Object.entries(cssVariables)
+// Color tokens (src/theme/tokens.ts) as CSS variables, server-rendered so the first paint is themed.
+// src/globals.css maps them to Tailwind colors. The app is dark-only.
+const tokenCss = `:root{${Object.entries(cssVariables)
   .map(([name, value]) => `${name}:${value}`)
-  .join(';')}}body{margin:0;background:rgb(var(--background));color:rgb(var(--foreground))}`;
+  .join(';')}}`;
 
 export const metadata: Metadata = {
   title: 'Skill Token Tracker',
@@ -16,14 +15,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="dark" style={{ colorScheme: 'dark' }}>
+    <html lang="en" className="dark">
       <head>
         <style dangerouslySetInnerHTML={{ __html: tokenCss }} />
       </head>
       <body>
-        <RnwRegistry>
-          <GluestackUIProvider mode="dark">{children}</GluestackUIProvider>
-        </RnwRegistry>
+        <TooltipProvider delayDuration={150}>{children}</TooltipProvider>
       </body>
     </html>
   );

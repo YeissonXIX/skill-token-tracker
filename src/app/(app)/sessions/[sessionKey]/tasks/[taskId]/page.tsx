@@ -1,7 +1,5 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Box } from '@/components/ui/box';
-import { Text } from '@/components/ui/text';
 import { EmptyState } from '@/components/EmptyState';
 import { LiveRefresh } from '@/components/LiveRefresh';
 import { MetricCard } from '@/components/MetricCard';
@@ -32,10 +30,10 @@ const INSTRUMENT_SNIPPET =
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <Box className="gap-2">
-      <Text className="text-sm font-semibold text-foreground">{title}</Text>
+    <div className="flex flex-col gap-2">
+      <h2 className="text-sm font-semibold text-foreground">{title}</h2>
       {children}
-    </Box>
+    </div>
   );
 }
 
@@ -44,16 +42,16 @@ function StepNotices({ task }: { task: TaskDetail }) {
     <>
       {task.segmentation !== 'markers' ? (
         <Notice tone="info" title="Steps are inferred or unattributed">
-          <Text className="text-xs text-content-secondary">
+          <p className="text-xs text-content-secondary">
             This run has no step markers, so steps are inferred or unattributed. Instrument the skill to measure steps exactly.
-          </Text>
-          <Text className="text-xs text-content-muted">Add to the end of SKILL.md, and a `[step: id]` marker in front of each step:</Text>
-          <Text className="rounded-md bg-elevated px-2 py-1 font-mono text-[11px] text-content-secondary">{INSTRUMENT_SNIPPET}</Text>
+          </p>
+          <p className="text-xs text-content-muted">Add to the end of SKILL.md, and a `[step: id]` marker in front of each step:</p>
+          <p className="rounded-md bg-elevated px-2 py-1 font-mono text-[11px] text-content-secondary">{INSTRUMENT_SNIPPET}</p>
         </Notice>
       ) : null}
       {task.unmarkedDeclaredStepIds.length > 0 ? (
-        <Box className="flex-row flex-wrap items-center gap-2">
-          <Text className="text-xs text-content-secondary">Declared steps without a marker:</Text>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-xs text-content-secondary">Declared steps without a marker:</p>
           {task.unmarkedDeclaredStepIds.map((u) => (
             <StatusBadge
               key={`${u.skillName}:${u.stepId}`}
@@ -62,7 +60,7 @@ function StepNotices({ task }: { task: TaskDetail }) {
               help="No marker was written for this step. It may still have run: its work, if any, is counted inside a neighbouring step."
             />
           ))}
-        </Box>
+        </div>
       ) : null}
     </>
   );
@@ -126,13 +124,13 @@ export default async function TaskDetailsPage({
         <MetricCard label="Model requests" value={formatTokens(task.modelRequestCount)} help={metricDefinitions.modelRequests} />
         <MetricCard label="Skill" value={task.skillNames.join(', ') || '-'} />
       </MetricGrid>
-      <Text className="text-xs text-content-muted">
+      <p className="text-xs text-content-muted">
         Session-level auxiliary requests are not included in task totals.{' '}
         <Link href={`${sessionHref(sessionKey)}#reconciliation`} className="text-primary underline">
           See the session reconciliation
         </Link>
         .
-      </Text>
+      </p>
 
       {task.steps.length === 0 ? (
         <EmptyState title="No step data" description="This task has no model requests." />
@@ -151,7 +149,7 @@ export default async function TaskDetailsPage({
 
       <Section title="Token breakdown">
         <TokenBreakdown values={categories} />
-        <Text className="text-xs font-medium text-content-secondary">By model</Text>
+        <p className="text-xs font-medium text-content-secondary">By model</p>
         <BreakdownTable
           firstColumn="Model"
           totalTokens={task.totalTokens}
@@ -160,7 +158,7 @@ export default async function TaskDetailsPage({
             { key: '__total', label: 'Total', usage: task.usage, isTotal: true },
           ]}
         />
-        <Text className="text-xs font-medium text-content-secondary">By agent</Text>
+        <p className="text-xs font-medium text-content-secondary">By agent</p>
         <BreakdownTable
           firstColumn="Agent"
           totalTokens={task.totalTokens}

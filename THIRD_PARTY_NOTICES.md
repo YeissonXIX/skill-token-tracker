@@ -9,6 +9,10 @@ No code is copied verbatim; each port is reimplemented in TypeScript and credite
 | [pierrebelin/claude-code-token-usage](https://github.com/pierrebelin/claude-code-token-usage) | (c) 2026 Pierre Belin | Context-growth causal attribution, segment detection (compaction / rewind), cost-state as authoritative counter | `src/core/attribution/causal.ts`, `src/core/attribution/reconciliation.ts` |
 | [nateherkai/token-dashboard](https://github.com/nateherkai/token-dashboard) | (c) 2026 Nathan Herkelman | Tool input field used as label per tool; `plugin:skill` slug normalization | `src/providers/claude-code/tool-label.ts`, `src/providers/claude-code/skill-name.ts` |
 
+The UI components in `src/components/ui/` were generated with [shadcn/ui](https://ui.shadcn.com)
+(MIT, (c) 2023 shadcn) and adapted to this project's design tokens. They build on Radix UI,
+Tailwind CSS, class-variance-authority and Lucide icons, each under its own open-source license.
+
 ## MIT License (applies to each project above)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software

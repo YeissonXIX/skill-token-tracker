@@ -1,5 +1,3 @@
-import { Box } from '@/components/ui/box';
-import { Text } from '@/components/ui/text';
 import { Disclosure } from '@/components/Disclosure';
 import { StatusBadge } from '@/components/StatusBadge';
 import { formatDuration, formatTokens } from '@/lib/format';
@@ -14,21 +12,21 @@ export function formatClock(iso: string): string {
 
 export function RequestSummary({ request }: { request: ModelRequestView }) {
   return (
-    <Box className="flex-1 gap-0.5">
-      <Box className="flex-row flex-wrap items-center gap-x-3 gap-y-1">
-        <Text className="text-xs text-content-muted">{formatClock(request.startedAt)}</Text>
-        <Text className="text-xs text-foreground">{request.model}</Text>
-        <Text className="text-xs tabular-nums text-foreground">{formatTokens(request.totalTokens)}</Text>
-        <Text className="text-[11px] text-content-muted">{request.durationMs === null ? 'duration n/a' : formatDuration(request.durationMs)}</Text>
-        {request.stopReason ? <Text className="text-[11px] text-content-muted">{request.stopReason}</Text> : null}
-        {request.toolCalls.length > 0 ? <Text className="text-[11px] text-content-muted">{request.toolCalls.length} tool call(s)</Text> : null}
+    <div className="flex flex-col flex-1 gap-0.5">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="text-xs text-content-muted">{formatClock(request.startedAt)}</span>
+        <span className="text-xs text-foreground">{request.model}</span>
+        <span className="text-xs tabular-nums text-foreground">{formatTokens(request.totalTokens)}</span>
+        <span className="text-[11px] text-content-muted">{request.durationMs === null ? 'duration n/a' : formatDuration(request.durationMs)}</span>
+        {request.stopReason ? <span className="text-[11px] text-content-muted">{request.stopReason}</span> : null}
+        {request.toolCalls.length > 0 ? <span className="text-[11px] text-content-muted">{request.toolCalls.length} tool call(s)</span> : null}
         {request.stepMarkers.map((m) => (
           <StatusBadge key={m} label={`[step: ${m}]`} tone="primary" />
         ))}
         {request.isInherited ? <StatusBadge label="Inherited, not counted" tone="info" help="Copied from the fork parent session. Shown for context, never counted in totals." /> : null}
-      </Box>
+      </div>
       <CategoryValues usage={request.usage} />
-    </Box>
+    </div>
   );
 }
 
@@ -39,7 +37,7 @@ export interface RequestsDisclosureProps {
 
 /** Requests as expandable rows; each expands to its tool calls. */
 export function RequestsDisclosure({ requests, idPrefix }: RequestsDisclosureProps) {
-  if (requests.length === 0) return <Text className="text-xs text-content-muted">No requests.</Text>;
+  if (requests.length === 0) return <span className="text-xs text-content-muted">No requests.</span>;
   return (
     <Disclosure
       items={requests.map((r) => ({

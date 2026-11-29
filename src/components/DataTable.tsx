@@ -4,7 +4,7 @@ import { InfoTooltip } from './InfoTooltip';
 import {
   Table,
   TableBody,
-  TableData,
+  TableCell,
   TableHead,
   TableHeader,
   TableRow,
@@ -93,13 +93,13 @@ export function DataTable<T>({
 
   return (
     <div className="w-full overflow-x-auto rounded-lg border border-border bg-surface">
-      <Table className="w-full">
+      <Table>
         <TableHeader>
-          <TableRow className="bg-elevated">
+          <TableRow className="bg-elevated hover:bg-elevated">
             {columns.map((column) => (
               <TableHead
                 key={column.key}
-                className={`px-3 py-2 ${column.align === 'right' ? 'text-right' : 'text-left'} ${column.widthClassName ?? ''}`}
+                className={`h-auto px-3 py-2 ${column.align === 'right' ? 'text-right' : 'text-left'} ${column.widthClassName ?? ''}`}
                 aria-sort={
                   sort?.key === column.key
                     ? sort.direction === 'asc'
@@ -120,16 +120,16 @@ export function DataTable<T>({
           {rows.map((row) => (
             <TableRow
               key={getRowKey(row)}
-              className={`bg-transparent ${onRowClick ? 'cursor-pointer hover:bg-elevated' : ''}`}
-              {...(onRowClick ? ({ onClick: () => onRowClick(row) } as object) : {})}
+              className={onRowClick ? 'cursor-pointer hover:bg-elevated' : 'hover:bg-transparent'}
+              onClick={onRowClick ? () => onRowClick(row) : undefined}
             >
               {columns.map((column) => (
-                <TableData
+                <TableCell
                   key={column.key}
-                  className={`px-3 py-2 text-[13px] font-normal leading-5 text-foreground ${column.align === 'right' ? 'text-right tabular-nums' : 'text-left'}`}
+                  className={`px-3 py-2 text-base text-foreground ${column.align === 'right' ? 'text-right tabular-nums' : 'text-left'}`}
                 >
                   {column.render(row)}
-                </TableData>
+                </TableCell>
               ))}
             </TableRow>
           ))}

@@ -1,4 +1,3 @@
-import { Box } from '@/components/ui/box';
 import { DateFilter } from '@/components/DateFilter';
 import { EmptyState } from '@/components/EmptyState';
 import { FilterSelect } from '@/components/FilterSelect';
@@ -54,7 +53,7 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
         />
         <MetricCard label="Total duration" value={formatDuration(summary.totalDurationMs)} help={metricDefinitions.durationReported} />
       </MetricGrid>
-      <Box className="flex-row flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <SearchInput placeholder="Search title, project or id" />
         <FilterSelect paramName="project" allLabel="All projects" options={options.projects.map((p) => ({ value: p, label: p }))} />
         <FilterSelect paramName="provider" allLabel="All providers" options={options.providers.map((p) => ({ value: p, label: p }))} />
@@ -62,7 +61,7 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
         <DateFilter paramName="from" placeholder="From YYYY-MM-DD" />
         <DateFilter paramName="to" placeholder="To YYYY-MM-DD" />
         <FilterSelect paramName="sort" allLabel="Recent activity" options={SORT_OPTIONS.slice(1)} />
-      </Box>
+      </div>
       {empty ? (
         <EmptyState
           title={filtered ? 'No sessions match these filters' : 'No sessions yet'}

@@ -1,6 +1,4 @@
 import Link from 'next/link';
-import { Box } from '@/components/ui/box';
-import { Text } from '@/components/ui/text';
 import { Disclosure, type DisclosureItem } from '@/components/Disclosure';
 import { StatusBadge } from '@/components/StatusBadge';
 import { formatDuration, formatTokens } from '@/lib/format';
@@ -11,11 +9,11 @@ import { ToolCallList, ToolCallRow } from './ToolCallList';
 
 function Row({ at, kind, children }: { at: string; kind: string; children: React.ReactNode }) {
   return (
-    <Box className="flex-1 flex-row flex-wrap items-center gap-x-3 gap-y-1">
-      <Text className="w-16 text-xs tabular-nums text-content-muted">{formatClock(at)}</Text>
-      <Text className="w-24 text-[11px] uppercase text-content-muted">{kind}</Text>
+    <div className="flex-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+      <span className="w-16 shrink-0 text-xs tabular-nums text-content-muted">{formatClock(at)}</span>
+      <span className="w-24 shrink-0 text-[11px] uppercase text-content-muted">{kind}</span>
       {children}
-    </Box>
+    </div>
   );
 }
 
@@ -37,8 +35,8 @@ function toItem(event: TimelineEvent, index: number): DisclosureItem {
         id,
         header: (
           <Row at={event.at} kind="Tool call">
-            <Text className="text-xs font-medium text-foreground">{event.call.name}</Text>
-            {event.call.label ? <Text className="max-w-[420px] text-xs text-content-secondary" numberOfLines={1}>{event.call.label}</Text> : null}
+            <span className="text-xs font-medium text-foreground">{event.call.name}</span>
+            {event.call.label ? <span className="max-w-[420px] truncate text-xs text-content-secondary">{event.call.label}</span> : null}
           </Row>
         ),
         content: <ToolCallRow call={event.call} />,
@@ -48,9 +46,9 @@ function toItem(event: TimelineEvent, index: number): DisclosureItem {
         id,
         header: (
           <Row at={event.at} kind="Tool result">
-            <Text className="text-xs text-foreground">{event.call.name}</Text>
-            <Text className="text-[11px] text-content-muted">{event.call.status}</Text>
-            {event.call.durationMs !== null ? <Text className="text-[11px] text-content-muted">{formatDuration(event.call.durationMs)}</Text> : null}
+            <span className="text-xs text-foreground">{event.call.name}</span>
+            <span className="text-[11px] text-content-muted">{event.call.status}</span>
+            {event.call.durationMs !== null ? <span className="text-[11px] text-content-muted">{formatDuration(event.call.durationMs)}</span> : null}
           </Row>
         ),
         content: <ToolCallRow call={event.call} />,
@@ -64,9 +62,9 @@ function toItem(event: TimelineEvent, index: number): DisclosureItem {
           </Row>
         ),
         content: (
-          <Text className="text-xs text-content-secondary">
+          <span className="text-xs text-content-secondary">
             {event.run.modelRequestCount} request(s), {formatTokens(event.run.totalTokens)} tokens. Its requests are listed under the step that spawned it.
-          </Text>
+          </span>
         ),
       };
     case 'compaction':
@@ -74,15 +72,15 @@ function toItem(event: TimelineEvent, index: number): DisclosureItem {
         id,
         header: (
           <Row at={event.at} kind="Compaction">
-            <Text className="text-xs text-foreground">
+            <span className="text-xs text-foreground">
               {event.trigger ?? 'compaction'}
               {event.preTokens !== null && event.postTokens !== null
                 ? `: context ${formatTokens(event.preTokens)} to ${formatTokens(event.postTokens)} tokens`
                 : ''}
-            </Text>
+            </span>
           </Row>
         ),
-        content: <Text className="text-xs text-content-secondary">The conversation was summarized to free context. Later requests start from a smaller context.</Text>,
+        content: <span className="text-xs text-content-secondary">The conversation was summarized to free context. Later requests start from a smaller context.</span>,
       };
     case 'interruption':
       return {
@@ -92,7 +90,7 @@ function toItem(event: TimelineEvent, index: number): DisclosureItem {
             <StatusBadge label="Interrupted by user" tone="warning" />
           </Row>
         ),
-        content: <Text className="text-xs text-content-secondary">The user interrupted the task.</Text>,
+        content: <span className="text-xs text-content-secondary">The user interrupted the task.</span>,
       };
     case 'api_error':
       return {
@@ -102,7 +100,7 @@ function toItem(event: TimelineEvent, index: number): DisclosureItem {
             <StatusBadge label="Error" tone="danger" />
           </Row>
         ),
-        content: <Text className="text-xs text-content-secondary">{event.message ?? 'No message available.'}</Text>,
+        content: <span className="text-xs text-content-secondary">{event.message ?? 'No message available.'}</span>,
       };
   }
 }
@@ -118,17 +116,17 @@ export interface TimelineProps {
 }
 
 export function Timeline({ events, showAll, showAllHref }: TimelineProps) {
-  if (events.length === 0) return <Text className="text-xs text-content-muted">No events.</Text>;
+  if (events.length === 0) return <span className="text-xs text-content-muted">No events.</span>;
   const visible = showAll ? events : events.slice(0, TIMELINE_LIMIT);
   return (
-    <Box className="gap-2">
+    <div className="flex flex-col gap-2">
       <Disclosure items={visible.map(toItem)} className="text-xs" />
       {visible.length < events.length ? (
         <Link href={showAllHref} className="text-xs text-primary underline">
           Showing {visible.length} of {events.length} events. Show all
         </Link>
       ) : null}
-    </Box>
+    </div>
   );
 }
 

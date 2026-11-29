@@ -1,3 +1,90 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities; 
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/*
+ * Dark-only app. The color CSS variables (--background, --card, --tok-input, ...) hold RGB
+ * triplets and are generated from src/theme/tokens.ts; they are injected by src/app/layout.tsx.
+ * This file maps them to Tailwind utilities (bg-card, text-foreground, border-border, ...) and the
+ * shadcn/ui semantic names, and defines the typography scale and radii.
+ */
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  /* shadcn/ui semantic colors */
+  --color-background: rgb(var(--background));
+  --color-foreground: rgb(var(--foreground));
+  --color-card: rgb(var(--card));
+  --color-card-foreground: rgb(var(--card-foreground));
+  --color-popover: rgb(var(--popover));
+  --color-popover-foreground: rgb(var(--popover-foreground));
+  --color-primary: rgb(var(--primary));
+  --color-primary-foreground: rgb(var(--primary-foreground));
+  --color-secondary: rgb(var(--secondary));
+  --color-secondary-foreground: rgb(var(--secondary-foreground));
+  --color-muted: rgb(var(--muted));
+  --color-muted-foreground: rgb(var(--muted-foreground));
+  --color-accent: rgb(var(--accent));
+  --color-accent-foreground: rgb(var(--accent-foreground));
+  --color-destructive: rgb(var(--destructive));
+  --color-border: rgb(var(--border));
+  --color-input: rgb(var(--input));
+  --color-ring: rgb(var(--ring));
+
+  /* Project tokens */
+  --color-surface: rgb(var(--surface));
+  --color-elevated: rgb(var(--elevated));
+  --color-border-strong: rgb(var(--border-strong));
+  --color-content-secondary: rgb(var(--content-secondary));
+  --color-content-muted: rgb(var(--content-muted));
+  --color-success: rgb(var(--success));
+  --color-warning: rgb(var(--warning));
+  --color-danger: rgb(var(--danger));
+  --color-info: rgb(var(--info));
+  --color-tok-input: rgb(var(--tok-input));
+  --color-tok-output: rgb(var(--tok-output));
+  --color-tok-cache-read: rgb(var(--tok-cache-read));
+  --color-tok-cache-write: rgb(var(--tok-cache-write));
+  --color-prec-exact: rgb(var(--prec-exact));
+  --color-prec-estimated: rgb(var(--prec-estimated));
+  --color-prec-unattributed: rgb(var(--prec-unattributed));
+}
+
+@theme {
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Compact type scale for dense data screens. */
+  --text-xs: 11px;
+  --text-xs--line-height: 1.45;
+  --text-sm: 12px;
+  --text-sm--line-height: 1.5;
+  --text-base: 13px;
+  --text-base--line-height: 1.5;
+  --text-lg: 16px;
+  --text-lg--line-height: 1.4;
+  --text-xl: 20px;
+  --text-xl--line-height: 1.3;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 1.25;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 8px;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans text-base antialiased;
+    margin: 0;
+  }
+}

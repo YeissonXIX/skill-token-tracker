@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import { Box } from '@/components/ui/box';
-import { Text } from '@/components/ui/text';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 export type NoticeTone = 'info' | 'warning';
 
@@ -18,9 +17,9 @@ export interface NoticeProps {
 
 export function Notice({ tone, title, children }: NoticeProps) {
   return (
-    <Box className={`gap-1 rounded-lg border px-3 py-2 ${tones[tone]}`}>
-      {title ? <Text className={`text-sm font-medium ${titleTones[tone]}`}>{title}</Text> : null}
-      <Box className="gap-1">{children}</Box>
-    </Box>
+    <Alert role="note" className={`px-3 py-2 ${tones[tone]}`}>
+      {title ? <AlertTitle className={`line-clamp-none text-sm ${titleTones[tone]}`}>{title}</AlertTitle> : null}
+      <AlertDescription>{children}</AlertDescription>
+    </Alert>
   );
 }

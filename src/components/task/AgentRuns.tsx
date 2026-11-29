@@ -1,5 +1,3 @@
-import { Box } from '@/components/ui/box';
-import { Text } from '@/components/ui/text';
 import { Disclosure } from '@/components/Disclosure';
 import { formatTokens } from '@/lib/format';
 import type { AgentRunView } from '@/services/types';
@@ -8,16 +6,16 @@ import { RequestsDisclosure } from './RequestsDisclosure';
 
 export function AgentRunSummary({ run }: { run: AgentRunView }) {
   return (
-    <Box className="flex-1 gap-0.5">
-      <Box className="flex-row flex-wrap items-center gap-x-3 gap-y-1">
-        <Text className="text-xs font-medium text-foreground">Subagent: {run.agentType ?? 'unknown'}</Text>
-        {run.description ? <Text className="max-w-[360px] text-xs text-content-secondary" numberOfLines={1}>{run.description}</Text> : null}
-        {run.model ? <Text className="text-xs text-content-muted">{run.model}</Text> : null}
-        <Text className="text-xs tabular-nums text-foreground">{formatTokens(run.totalTokens)}</Text>
-        <Text className="text-[11px] text-content-muted">{run.modelRequestCount} request(s)</Text>
-      </Box>
+    <div className="flex flex-col flex-1 gap-0.5">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="text-xs font-medium text-foreground">Subagent: {run.agentType ?? 'unknown'}</span>
+        {run.description ? <span className="max-w-[360px] truncate text-xs text-content-secondary">{run.description}</span> : null}
+        {run.model ? <span className="text-xs text-content-muted">{run.model}</span> : null}
+        <span className="text-xs tabular-nums text-foreground">{formatTokens(run.totalTokens)}</span>
+        <span className="text-[11px] text-content-muted">{run.modelRequestCount} request(s)</span>
+      </div>
       <CategoryValues usage={run.usage} />
-    </Box>
+    </div>
   );
 }
 

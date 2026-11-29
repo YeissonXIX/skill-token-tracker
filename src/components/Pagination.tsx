@@ -1,6 +1,5 @@
 import Link from 'next/link';
-import { Box } from '@/components/ui/box';
-import { Text } from '@/components/ui/text';
+import { Button } from '@/components/ui/button';
 
 export interface PaginationProps {
   /** 1-based current page. */
@@ -19,39 +18,39 @@ export function Pagination({ page, pageSize, totalItems, hrefForPage, onChange }
   const to = Math.min(page * pageSize, totalItems);
 
   const control = (label: string, target: number, enabled: boolean) => {
-    const classes = `rounded-md border border-border px-2.5 py-1 ${enabled ? 'bg-surface' : 'opacity-40'}`;
-    const text = <Text className="text-xs text-foreground">{label}</Text>;
-    if (!enabled || (!hrefForPage && !onChange)) return <Box className={classes}>{text}</Box>;
+    if (!enabled || (!hrefForPage && !onChange)) {
+      return (
+        <Button variant="outline" size="xs" disabled>
+          {label}
+        </Button>
+      );
+    }
     if (hrefForPage) {
       return (
-        <Link href={hrefForPage(target)}>
-          <Box className={classes}>{text}</Box>
-        </Link>
+        <Button asChild variant="outline" size="xs">
+          <Link href={hrefForPage(target)}>{label}</Link>
+        </Button>
       );
     }
     return (
-      <Box
-        role="button"
-        className={`${classes} cursor-pointer`}
-        {...({ onClick: () => onChange?.(target) } as object)}
-      >
-        {text}
-      </Box>
+      <Button variant="outline" size="xs" onClick={() => onChange?.(target)}>
+        {label}
+      </Button>
     );
   };
 
   return (
-    <Box className="flex-row items-center justify-between gap-3">
-      <Text className="text-xs text-content-secondary">
+    <div className="flex items-center justify-between gap-3">
+      <span className="text-xs text-content-secondary">
         {from}-{to} of {totalItems}
-      </Text>
-      <Box className="flex-row items-center gap-2">
+      </span>
+      <div className="flex items-center gap-2">
         {control('Previous', page - 1, page > 1)}
-        <Text className="text-xs text-content-secondary">
+        <span className="text-xs text-content-secondary">
           Page {page} of {totalPages}
-        </Text>
+        </span>
         {control('Next', page + 1, page < totalPages)}
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 }

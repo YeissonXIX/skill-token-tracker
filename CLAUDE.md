@@ -13,9 +13,9 @@ Read before changing code:
 
 - Everything in English: code, names, files, UI text.
 - TypeScript strict. No `any`. No unused abstractions.
-- UI: Gluestack UI v4 components only (no shadcn or other component libraries). Charts: Recharts.
+- UI: shadcn/ui components (Tailwind CSS v4) only; no other component libraries. Charts: Recharts.
 - Dark mode only. Colors, typography and spacing come from design tokens in `src/theme/`
-  and the Gluestack provider config. No hardcoded colors in components.
+  (exposed as CSS variables and mapped to Tailwind in `src/globals.css`). No hardcoded colors in components.
 - Never invent data, never distribute tokens arbitrarily, never count a request twice.
 - Privacy: everything stays local. No telemetry, no network calls. Never write to `~/.claude`.
   Do not store full prompts, tool outputs, thinking or response text.

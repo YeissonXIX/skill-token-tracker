@@ -4,15 +4,11 @@ import { Suspense } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
   Select,
-  SelectBackdrop,
   SelectContent,
-  SelectIcon,
-  SelectInput,
   SelectItem,
-  SelectPortal,
   SelectTrigger,
+  SelectValue,
 } from '@/components/ui/select';
-import { ChevronDownIcon, Icon } from '@/components/ui/icon';
 
 export interface FilterOption {
   value: string;
@@ -30,15 +26,17 @@ export interface FilterSelectProps {
   onChange?: (value: string) => void;
 }
 
+// Radix Select does not allow an empty item value, so "no filter" is represented by a sentinel.
+const ALL = '__all__';
+
 function FilterSelectInner({ paramName, options, allLabel, value, onChange }: FilterSelectProps) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
   const current = value ?? params.get(paramName) ?? '';
-  const all: FilterOption[] = [{ value: '', label: allLabel }, ...options];
-  const currentLabel = all.find((o) => o.value === current)?.label ?? allLabel;
 
-  const change = (next: string): void => {
+  const change = (selected: string): void => {
+    const next = selected === ALL ? '' : selected;
     if (onChange) {
       onChange(next);
       return;
@@ -51,19 +49,18 @@ function FilterSelectInner({ paramName, options, allLabel, value, onChange }: Fi
   };
 
   return (
-    <Select selectedValue={current} initialLabel={currentLabel} onValueChange={change}>
-      <SelectTrigger size="sm" className="w-48 border-border-strong bg-surface">
-        <SelectInput placeholder={allLabel} className="text-sm text-foreground" />
-        <SelectIcon className="mr-2" as={ChevronDownIcon} />
+    <Select value={current === '' ? ALL : current} onValueChange={change}>
+      <SelectTrigger size="sm" className="w-48" aria-label={allLabel}>
+        <SelectValue placeholder={allLabel} />
       </SelectTrigger>
-      <SelectPortal>
-        <SelectBackdrop />
-        <SelectContent>
-          {all.map((option) => (
-            <SelectItem key={option.value} label={option.label} value={option.value} />
-          ))}
-        </SelectContent>
-      </SelectPortal>
+      <SelectContent position="popper">
+        <SelectItem value={ALL}>{allLabel}</SelectItem>
+        {options.map((option) => (
+          <SelectItem key={option.value} value={option.value}>
+            {option.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
     </Select>
   );
 }

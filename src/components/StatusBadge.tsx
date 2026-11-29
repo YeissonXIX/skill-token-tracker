@@ -1,7 +1,6 @@
 'use client';
 
-import { Badge, BadgeText } from '@/components/ui/badge';
-import { HStack } from '@/components/ui/hstack';
+import { Badge } from '@/components/ui/badge';
 import { InfoTooltip } from './InfoTooltip';
 
 export type Tone = 'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'primary';
@@ -29,16 +28,14 @@ export interface StatusBadgeProps {
 export function StatusBadge({ label, tone, help, className, textClassName }: StatusBadgeProps) {
   const classes = toneClasses[tone];
   return (
-    <HStack space="xs" className="items-center">
+    <span className="inline-flex items-center gap-1">
       <Badge
         variant="outline"
-        className={`rounded-md border px-1.5 py-0 ${className ?? classes.box}`}
+        className={`rounded-md px-1.5 py-0 text-[10px] ${className ?? classes.box} ${textClassName ?? classes.text}`}
       >
-        <BadgeText className={`text-[10px] normal-case ${textClassName ?? classes.text}`}>
-          {label}
-        </BadgeText>
+        {label}
       </Badge>
       {help ? <InfoTooltip text={help} label={`About: ${label}`} /> : null}
-    </HStack>
+    </span>
   );
 }

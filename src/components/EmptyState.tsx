@@ -1,6 +1,4 @@
 import type { ReactNode } from 'react';
-import { Box } from '@/components/ui/box';
-import { Text } from '@/components/ui/text';
 
 export interface EmptyStateProps {
   title: string;
@@ -11,12 +9,12 @@ export interface EmptyStateProps {
 
 export function EmptyState({ title, description, action }: EmptyStateProps) {
   return (
-    <Box className="items-center gap-1 rounded-lg border border-dashed border-border-strong px-6 py-10">
-      <Text className="text-sm font-medium text-foreground">{title}</Text>
+    <div className="flex flex-col items-center gap-1 rounded-lg border border-dashed border-border-strong px-6 py-10">
+      <p className="text-sm font-medium text-foreground">{title}</p>
       {description ? (
-        <Text className="max-w-md text-center text-xs text-content-secondary">{description}</Text>
+        <p className="max-w-md text-center text-xs text-content-secondary">{description}</p>
       ) : null}
-      {action ? <Box className="mt-2">{action}</Box> : null}
-    </Box>
+      {action ? <div className="mt-2">{action}</div> : null}
+    </div>
   );
 }

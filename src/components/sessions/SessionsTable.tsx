@@ -4,7 +4,6 @@ import { useRouter } from 'next/navigation';
 import { DataTable, type DataTableColumn } from '@/components/DataTable';
 import { ReconciliationBadge } from '@/components/ReconciliationBadge';
 import { StatusBadge } from '@/components/StatusBadge';
-import { Text } from '@/components/ui/text';
 import { formatDateTime, formatDuration, formatRelative, formatTokens } from '@/lib/format';
 import { sessionHref } from '@/lib/urls';
 import type { SessionListItem } from '@/services/types';
@@ -35,7 +34,7 @@ export function SessionsTable({ sessions }: SessionsTableProps) {
       header: 'Last activity',
       render: (s) => (
         <span title={formatDateTime(s.lastActivityAt)}>
-          <Text className="text-[13px] text-foreground">{formatRelative(s.lastActivityAt)}</Text>
+          {formatRelative(s.lastActivityAt)}
         </span>
       ),
     },

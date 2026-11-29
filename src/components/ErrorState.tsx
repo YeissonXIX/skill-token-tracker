@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import { Box } from '@/components/ui/box';
-import { Text } from '@/components/ui/text';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 export interface ErrorStateProps {
   message: string;
@@ -11,13 +10,12 @@ export interface ErrorStateProps {
 
 export function ErrorState({ message, title = 'Something went wrong', retry }: ErrorStateProps) {
   return (
-    <Box
-      className="items-start gap-1 rounded-lg border border-danger/40 bg-danger/10 px-4 py-3"
-      role="alert"
-    >
-      <Text className="text-sm font-medium text-danger">{title}</Text>
-      <Text className="text-xs text-content-secondary">{message}</Text>
-      {retry ? <Box className="mt-2">{retry}</Box> : null}
-    </Box>
+    <Alert className="border-danger/40 bg-danger/10">
+      <AlertTitle className="line-clamp-none text-sm text-danger">{title}</AlertTitle>
+      <AlertDescription className="text-xs text-content-secondary">
+        <p>{message}</p>
+        {retry ? <div className="mt-2">{retry}</div> : null}
+      </AlertDescription>
+    </Alert>
   );
 }

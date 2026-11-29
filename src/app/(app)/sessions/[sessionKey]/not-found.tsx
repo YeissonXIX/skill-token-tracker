@@ -6,7 +6,7 @@ export default function NotFound() {
     <EmptyState
       title="Not found"
       description="This session or task does not exist (it may not have been imported yet)."
-      action={<Link href="/sessions">Back to sessions</Link>}
+      action={<Link href="/sessions" className="text-sm text-primary underline">Back to sessions</Link>}
     />
   );
 }

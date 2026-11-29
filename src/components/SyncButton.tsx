@@ -2,8 +2,8 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Button, ButtonText } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
+import { LoaderCircleIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export interface SyncButtonProps {
   label?: string;
@@ -30,9 +30,9 @@ export function SyncButton({ label = 'Sync now' }: SyncButtonProps) {
   };
 
   return (
-    <Button size="sm" variant="outline" onPress={sync} isDisabled={busy} aria-label={label}>
-      {busy ? <Spinner size="small" /> : null}
-      <ButtonText>{failed ? 'Sync failed, retry' : busy ? 'Syncing' : label}</ButtonText>
+    <Button size="sm" variant="outline" onClick={sync} disabled={busy}>
+      {busy ? <LoaderCircleIcon className="animate-spin" aria-hidden /> : null}
+      {failed ? 'Sync failed, retry' : busy ? 'Syncing' : label}
     </Button>
   );
 }

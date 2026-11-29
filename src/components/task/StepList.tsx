@@ -1,6 +1,4 @@
 import type { StepOccurrence } from '@/core/domain/types';
-import { Box } from '@/components/ui/box';
-import { Text } from '@/components/ui/text';
 import { Disclosure } from '@/components/Disclosure';
 import { PrecisionBadge } from '@/components/PrecisionBadge';
 import { StatusBadge } from '@/components/StatusBadge';
@@ -29,21 +27,21 @@ export function stepFlags(o: StepOccurrence): Array<{ label: string; tone: 'neut
 function StepHeader({ step }: { step: StepView }) {
   const o = step.occurrence;
   return (
-    <Box className="flex-1 gap-1">
-      <Box className="flex-row flex-wrap items-center gap-x-3 gap-y-1">
-        <Text className="text-xs text-content-muted">{o.ordinal + 1}</Text>
-        <Text className="text-sm font-medium text-foreground">{o.label}</Text>
-        {o.skillName ? <Text className="text-xs text-content-muted">{o.skillName}</Text> : null}
+    <div className="flex flex-col flex-1 gap-1">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="text-xs text-content-muted">{o.ordinal + 1}</span>
+        <span className="text-sm font-medium text-foreground">{o.label}</span>
+        {o.skillName ? <span className="text-xs text-content-muted">{o.skillName}</span> : null}
         <PrecisionBadge precision={o.precision} />
         {stepFlags(o).map((f) => (
           <StatusBadge key={f.label} label={f.label} tone={f.tone} help={f.help} />
         ))}
-        <Text className="text-xs tabular-nums text-foreground">
+        <span className="text-xs tabular-nums text-foreground">
           {formatTokens(step.totalTokens)} ({formatPercent(step.share * 100)})
-        </Text>
-      </Box>
+        </span>
+      </div>
       <CategoryValues usage={o.requestUsage} />
-    </Box>
+    </div>
   );
 }
 
@@ -54,13 +52,13 @@ export function StepList({ steps }: { steps: StepView[] }) {
         id: step.occurrence.id,
         header: <StepHeader step={step} />,
         content: (
-          <Box className="gap-2">
-            {step.occurrence.precisionNote ? <Text className="text-xs text-content-secondary">{step.occurrence.precisionNote}</Text> : null}
-            <Text className="text-xs font-medium text-content-secondary">Model requests ({step.requests.length})</Text>
+          <div className="flex flex-col gap-2">
+            {step.occurrence.precisionNote ? <span className="text-xs text-content-secondary">{step.occurrence.precisionNote}</span> : null}
+            <span className="text-xs font-medium text-content-secondary">Model requests ({step.requests.length})</span>
             <RequestsDisclosure requests={step.requests} idPrefix={step.occurrence.id} />
-            {step.agentRuns.length > 0 ? <Text className="text-xs font-medium text-content-secondary">Subagent runs ({step.agentRuns.length})</Text> : null}
+            {step.agentRuns.length > 0 ? <span className="text-xs font-medium text-content-secondary">Subagent runs ({step.agentRuns.length})</span> : null}
             <AgentRunsDisclosure runs={step.agentRuns} idPrefix={step.occurrence.id} />
-          </Box>
+          </div>
         ),
       }))}
     />
